@@ -31,8 +31,8 @@
     <!-- PROBLEM -->
     <div style="display: flex; flex-direction: column; gap: 18px;">
       <h2 style="margin: 0; font-size: 26px; font-weight: 800; color: #111113;">The problem</h2>
-      <p style="margin: 0; font-size: 16px; line-height: 1.7; color: #33322F;">A sales executive used to create a contract the same way regardless of how early the conversation was: initiate a contract record, pick a contract type, and fill in the full set of required fields before it could even enter approval. That's a reasonable bar for a real deal, but it broke down for the inquiry-stage conversations on-site sales executives have every day — at that point they rarely have the details a contract demands, and they're often juggling several prospective deals that each need something started in parallel.</p>
-      <p style="margin: 0; font-size: 16px; line-height: 1.7; color: #33322F;">Forcing a full, heavyweight contract record just to flag early interest didn't scale. There was no lightweight way to say "start looking at this" without committing to data nobody had yet, no clear point where a second set of eyes — a decision this risky genuinely needs — got involved, and no defined way for the request to become a real, owned contract once it was actually approved.</p>
+      <p style="margin: 0; font-size: 16px; line-height: 1.7; color: #33322F;">Sales executives had to create a full contract record — pick a type, fill every required field — just to flag an early-stage deal. That bar made sense for a real deal, but not for the inquiry-stage conversations reps have daily, where details are scarce and several prospects are often in play at once.</p>
+      <p style="margin: 0; font-size: 16px; line-height: 1.7; color: #33322F;">That heavyweight path didn't scale: no lightweight way to flag early interest without data nobody had yet, no clear review gate before it became official, and no defined path from an approved inquiry to an owned contract.</p>
     </div>
 
     <!-- FRAMING -->
@@ -42,23 +42,23 @@
       <div style="display: flex; flex-direction: column; gap: 10px;">
         <div style="display: flex; gap: 10px; align-items: flex-start;">
           <span style="flex-shrink: 0; width: 20px; height: 20px; border-radius: 50%; background: #EEF2FF; color: #4338CA; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center;">1</span>
-          <p style="margin: 0; font-size: 15px; line-height: 1.65; color: #33322F;">Walked the current contract-creation flow end to end with Sales Executives, Sales Managers and Contract Managers, to see exactly where it broke down rather than assume.</p>
+          <p style="margin: 0; font-size: 15px; line-height: 1.65; color: #33322F;">Walked the current contract-creation flow end to end with Sales Executives, Sales Managers and Contract Managers to see exactly where it broke down.</p>
         </div>
         <div style="display: flex; gap: 10px; align-items: flex-start;">
           <span style="flex-shrink: 0; width: 20px; height: 20px; border-radius: 50%; background: #EEF2FF; color: #4338CA; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center;">2</span>
-          <p style="margin: 0; font-size: 15px; line-height: 1.65; color: #33322F;">Separated two needs that had gotten bundled into one flow: flagging early interest in a deal, and committing to its actual terms — very different levels of certainty, forced through the same heavyweight form.</p>
+          <p style="margin: 0; font-size: 15px; line-height: 1.65; color: #33322F;">Separated two needs that had gotten bundled into one flow — flagging early interest vs. committing to terms — forced through the same heavyweight form.</p>
         </div>
         <div style="display: flex; gap: 10px; align-items: flex-start;">
           <span style="flex-shrink: 0; width: 20px; height: 20px; border-radius: 50%; background: #EEF2FF; color: #4338CA; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center;">3</span>
-          <p style="margin: 0; font-size: 15px; line-height: 1.65; color: #33322F;">Checked with Legal on the one thing that couldn't be compromised on: a real contract still needs a review step before it's trusted — any lighter-weight path had to lead back to that, not around it.</p>
+          <p style="margin: 0; font-size: 15px; line-height: 1.65; color: #33322F;">Checked with Legal on the one non-negotiable: a real contract still needs a review step before it's trusted. Any lighter path had to lead back to that, not around it.</p>
         </div>
         <div style="display: flex; gap: 10px; align-items: flex-start;">
           <span style="flex-shrink: 0; width: 20px; height: 20px; border-radius: 50%; background: #EEF2FF; color: #4338CA; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center;">4</span>
-          <p style="margin: 0; font-size: 15px; line-height: 1.65; color: #33322F;">Looked at the deal types already in use (MSA, SOW, NDA, Order Form) to test whether one shared schema could cover them — it couldn't, which ruled out a single generic form from the start.</p>
+          <p style="margin: 0; font-size: 15px; line-height: 1.65; color: #33322F;">Tested the deal types already in use (MSA, SOW, NDA, Order Form) against one shared schema — it didn't fit, ruling out a single generic form from the start.</p>
         </div>
         <div style="display: flex; gap: 10px; align-items: flex-start;">
           <span style="flex-shrink: 0; width: 20px; height: 20px; border-radius: 50%; background: #EEF2FF; color: #4338CA; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center;">5</span>
-          <p style="margin: 0; font-size: 15px; line-height: 1.65; color: #33322F;">Reframed the problem from "the contract form is too heavy" to "there's no lightweight object for the lifecycle before commitment" — which pointed at a new object and a lifecycle to design, not a redesigned form.</p>
+          <p style="margin: 0; font-size: 15px; line-height: 1.65; color: #33322F;">Reframed it: not "the form is too heavy" but "there's no lightweight object for the lifecycle before commitment" — pointing at a new object to design, not a redesigned form.</p>
         </div>
       </div>
     </div>
@@ -70,27 +70,27 @@
       <div style="display: flex; flex-direction: column; gap: 10px;">
         <div style="display: flex; gap: 10px; align-items: flex-start;">
           <span style="flex-shrink: 0; width: 20px; height: 20px; border-radius: 50%; background: #EEF2FF; color: #4338CA; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center;">1</span>
-          <p style="margin: 0; font-size: 15px; line-height: 1.65; color: #33322F;">Traced every role that touches a deal from first conversation to signed contract, not just the people who'd already complained — so a role that acts quietly (like whoever ends up owning the contract afterward) didn't get missed.</p>
+          <p style="margin: 0; font-size: 15px; line-height: 1.65; color: #33322F;">Traced every role touching a deal from first conversation to signed contract — not just the vocal ones — so quiet roles (like whoever ends up owning the contract) didn't get missed.</p>
         </div>
         <div style="display: flex; gap: 10px; align-items: flex-start;">
           <span style="flex-shrink: 0; width: 20px; height: 20px; border-radius: 50%; background: #EEF2FF; color: #4338CA; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center;">2</span>
-          <p style="margin: 0; font-size: 15px; line-height: 1.65; color: #33322F;"><strong style="color: #1C1C1A;">Decision —</strong> a role only counted as a stakeholder if it takes an action on the object itself (creates, decides, configures, owns) — someone who's merely informed or consulted stayed out of the core flow.</p>
+          <p style="margin: 0; font-size: 15px; line-height: 1.65; color: #33322F;"><strong style="color: #1C1C1A;">Decision —</strong> a role counted as a stakeholder only if it acts on the object itself (creates, decides, configures, owns); informed/consulted roles stayed out of the core flow.</p>
         </div>
         <div style="display: flex; gap: 10px; align-items: flex-start;">
           <span style="flex-shrink: 0; width: 20px; height: 20px; border-radius: 50%; background: #EEF2FF; color: #4338CA; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center;">3</span>
-          <p style="margin: 0; font-size: 15px; line-height: 1.65; color: #33322F;">That test narrowed the initial cast to three: Sales Executive (creates), Sales Manager (decides), Contract Manager (converts and owns).</p>
+          <p style="margin: 0; font-size: 15px; line-height: 1.65; color: #33322F;">Narrowed the cast to three: Sales Executive (creates), Sales Manager (decides), Contract Manager (converts and owns).</p>
         </div>
         <div style="display: flex; gap: 10px; align-items: flex-start;">
           <span style="flex-shrink: 0; width: 20px; height: 20px; border-radius: 50%; background: #EEF2FF; color: #4338CA; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center;">4</span>
-          <p style="margin: 0; font-size: 15px; line-height: 1.65; color: #33322F;">Found the primary flow by looking for the path every single request takes regardless of deal type — submit → review → assign → convert — and treated everything else (reject, withdraw) as a branch off it rather than its own flow.</p>
+          <p style="margin: 0; font-size: 15px; line-height: 1.65; color: #33322F;">Found the primary flow: the path every request takes regardless of deal type — submit → review → assign → convert — with reject/withdraw as branches off it, not separate flows.</p>
         </div>
         <div style="display: flex; gap: 10px; align-items: flex-start;">
           <span style="flex-shrink: 0; width: 20px; height: 20px; border-radius: 50%; background: #EEF2FF; color: #4338CA; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center;">5</span>
-          <p style="margin: 0; font-size: 15px; line-height: 1.65; color: #33322F;">Checked that split against who actually does what today, not an assumed org chart — and once the flow was laid out end to end, the "assign" step stood out: it didn't have to be a judgment call Sales Manager made case by case, it could be a configurable rule instead.</p>
+          <p style="margin: 0; font-size: 15px; line-height: 1.65; color: #33322F;">Checked the split against who actually does the work today, not an org chart. Laid out end to end, "assign" stood out as a candidate for a configurable rule instead of a case-by-case call.</p>
         </div>
         <div style="display: flex; gap: 10px; align-items: flex-start;">
           <span style="flex-shrink: 0; width: 20px; height: 20px; border-radius: 50%; background: #EEF2FF; color: #4338CA; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center;">6</span>
-          <p style="margin: 0; font-size: 15px; line-height: 1.65; color: #33322F;"><strong style="color: #1C1C1A;">Decision —</strong> that automation opportunity is what introduced the fourth stakeholder: a CLM Admin who owns the assignment rules (and, later, the field mapping) rather than acting on any individual request. The Admin surfaced from looking for ways to automate the flow, not from the original role-tracing pass.</p>
+          <p style="margin: 0; font-size: 15px; line-height: 1.65; color: #33322F;"><strong style="color: #1C1C1A;">Decision —</strong> that automation opportunity introduced a fourth stakeholder: a CLM Admin who owns the assignment rules (and later, field mapping) rather than acting on individual requests. Surfaced from looking for automation, not the original role trace.</p>
         </div>
       </div>
     </div>
@@ -355,89 +355,6 @@
         <div style="display: flex; gap: 16px; font-size: 14px; font-weight: 600; margin-top: 4px;">
           <a href="https://claude.ai/artifact/XwDvJehfWLnbsggKLABRog" target="_blank" rel="noopener">View prototype →</a>
         </div>
-      </div>
-    </div>
-
-    <!-- SUCCESS METRICS -->
-    <div style="display: flex; flex-direction: column; gap: 18px;">
-      <h2 style="margin: 0; font-size: 26px; font-weight: 800; color: #111113;">How we'd measure success</h2>
-      <p style="margin: 0; font-size: 16px; line-height: 1.7; color: #33322F;">These are prototypes, not shipped features, so there's no usage data yet. What follows isn't a metric wishlist — each row names the one signal that would tell us that specific part is or isn't doing its job, and what a healthy reading looks like.</p>
-
-      <div style="display: flex; flex-direction: column; gap: 20px;">
-
-        <!-- Metric group 1 -->
-        <div style="background: #fff; border: 1px solid #E5E3DF; border-radius: 12px; overflow: hidden;">
-          <div style="padding: 16px 20px; border-bottom: 1px solid #E5E3DF; display: flex; align-items: center; gap: 10px;">
-            <span style="flex-shrink: 0; width: 24px; height: 24px; border-radius: 6px; background: #EEF2FF; color: #4338CA; font-size: 13px; font-weight: 800; display: flex; align-items: center; justify-content: center;">1</span>
-            <span style="font-size: 15px; font-weight: 700; color: #111113;">Request-and-conversion flow</span>
-          </div>
-          <div style="display: flex; flex-direction: column;">
-            <div style="padding: 14px 20px; border-bottom: 1px solid #F0EFEC; display: flex; justify-content: space-between; gap: 16px; align-items: baseline;">
-              <span style="font-size: 14px; font-weight: 600; color: #1C1C1A; flex: 1 1 auto;">Adoption at intake</span>
-              <span style="font-size: 13px; color: #6B6862; text-align: right; flex: 1 1 260px;">Share of early-stage deals logged as a Request vs. skipped entirely — low adoption means the object is still too heavy, or reps don't trust it yet.</span>
-            </div>
-            <div style="padding: 14px 20px; border-bottom: 1px solid #F0EFEC; display: flex; justify-content: space-between; gap: 16px; align-items: baseline;">
-              <span style="font-size: 14px; font-weight: 600; color: #1C1C1A; flex: 1 1 auto;">Time to decision</span>
-              <span style="font-size: 13px; color: #6B6862; text-align: right; flex: 1 1 260px;">Submission → Sales Manager decision. This is the number that proves the lightweight path is actually faster than the old heavyweight one.</span>
-            </div>
-            <div style="padding: 14px 20px; display: flex; justify-content: space-between; gap: 16px; align-items: baseline;">
-              <span style="font-size: 14px; font-weight: 600; color: #1C1C1A; flex: 1 1 auto;">Pre-decision withdrawal rate</span>
-              <span style="font-size: 13px; color: #6B6862; text-align: right; flex: 1 1 260px;">Not a failure signal — a non-zero rate here means people trust the flow enough to use it as a tentative flag, not just a locked-in commitment.</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Metric group 2 -->
-        <div style="background: #fff; border: 1px solid #E5E3DF; border-radius: 12px; overflow: hidden;">
-          <div style="padding: 16px 20px; border-bottom: 1px solid #E5E3DF; display: flex; align-items: center; gap: 10px;">
-            <span style="flex-shrink: 0; width: 24px; height: 24px; border-radius: 6px; background: #EEF2FF; color: #4338CA; font-size: 13px; font-weight: 800; display: flex; align-items: center; justify-content: center;">2</span>
-            <span style="font-size: 15px; font-weight: 700; color: #111113;">Permission setup / routing</span>
-          </div>
-          <div style="display: flex; flex-direction: column;">
-            <div style="padding: 14px 20px; border-bottom: 1px solid #F0EFEC; display: flex; justify-content: space-between; gap: 16px; align-items: baseline;">
-              <span style="font-size: 14px; font-weight: 600; color: #1C1C1A; flex: 1 1 auto;">Unassigned approvals</span>
-              <span style="font-size: 13px; color: #6B6862; text-align: right; flex: 1 1 260px;">The one number that must stay at zero — an approved request with no eligible rule is a gap in the rule set, found before it stalls a real deal.</span>
-            </div>
-            <div style="padding: 14px 20px; border-bottom: 1px solid #F0EFEC; display: flex; justify-content: space-between; gap: 16px; align-items: baseline;">
-              <span style="font-size: 14px; font-weight: 600; color: #1C1C1A; flex: 1 1 auto;">Catch-all fallback rate</span>
-              <span style="font-size: 13px; color: #6B6862; text-align: right; flex: 1 1 260px;">Share of approvals landing on the no-criteria rule rather than a targeted one — rising over time means rules aren't being kept current as the org changes.</span>
-            </div>
-            <div style="padding: 14px 20px; display: flex; justify-content: space-between; gap: 16px; align-items: baseline;">
-              <span style="font-size: 14px; font-weight: 600; color: #1C1C1A; flex: 1 1 auto;">Time to assignment</span>
-              <span style="font-size: 13px; color: #6B6862; text-align: right; flex: 1 1 260px;">Approval → Contract Manager assigned. Should be near-instant since it's a rule lookup, not a person deciding — a lag here points to a routing bug, not a people problem.</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Metric group 3 -->
-        <div style="background: #fff; border: 1px solid #E5E3DF; border-radius: 12px; overflow: hidden;">
-          <div style="padding: 16px 20px; border-bottom: 1px solid #E5E3DF; display: flex; align-items: center; gap: 10px;">
-            <span style="flex-shrink: 0; width: 24px; height: 24px; border-radius: 6px; background: #EEF2FF; color: #4338CA; font-size: 13px; font-weight: 800; display: flex; align-items: center; justify-content: center;">3</span>
-            <span style="font-size: 15px; font-weight: 700; color: #111113;">Field mapping</span>
-          </div>
-          <div style="display: flex; flex-direction: column;">
-            <div style="padding: 14px 20px; border-bottom: 1px solid #F0EFEC; display: flex; justify-content: space-between; gap: 16px; align-items: baseline;">
-              <span style="font-size: 14px; font-weight: 600; color: #1C1C1A; flex: 1 1 auto;">Auto-fill rate at conversion</span>
-              <span style="font-size: 13px; color: #6B6862; text-align: right; flex: 1 1 260px;">Share of Contract fields populated from the mapping vs. re-typed by hand — the core promise of this piece, so it's the first thing to check.</span>
-            </div>
-            <div style="padding: 14px 20px; border-bottom: 1px solid #F0EFEC; display: flex; justify-content: space-between; gap: 16px; align-items: baseline;">
-              <span style="font-size: 14px; font-weight: 600; color: #1C1C1A; flex: 1 1 auto;">Post-conversion correction rate</span>
-              <span style="font-size: 13px; color: #6B6862; text-align: right; flex: 1 1 260px;">How often a Contract Manager has to fix a mapped field right after conversion — the direct signal that a mapping rule is wrong, not just unused.</span>
-            </div>
-            <div style="padding: 14px 20px; display: flex; justify-content: space-between; gap: 16px; align-items: baseline;">
-              <span style="font-size: 14px; font-weight: 600; color: #1C1C1A; flex: 1 1 auto;">Contract-only fields left blank</span>
-              <span style="font-size: 13px; color: #6B6862; text-align: right; flex: 1 1 260px;">Fields that only exist on the Contract (nothing to map from) — if these are routinely skipped, the conversion step isn't prompting for them clearly enough.</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Cross-stage signal to monitor -->
-        <div style="background: #F4F4FD; border: 1px solid #DDDBF5; border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 8px;">
-          <span style="font-size: 14px; font-weight: 700; color: #111113;">A cross-stage signal to monitor, not an assumed law</span>
-          <p style="margin: 0; font-size: 13px; line-height: 1.6; color: #4B4A47;">Hypothesis: a rising Contract Request withdrawal rate (requester pulls out before a decision) and a falling late-stage Contract withdrawal rate are two readings of the same thing — the lightweight stage giving deals that were never going to close a cheaper, earlier exit, instead of that failure surfacing only after Legal has already spent effort on it.</p>
-          <p style="margin: 0; font-size: 13px; line-height: 1.6; color: #4B4A47;">Worth watching as a pair, not trusted as a fixed inverse proportion: Request withdrawal and Contract withdrawal don't necessarily share a cause (one is often "not ready yet," the other "terms fell apart" or "lost to a competitor"), and a soft quarter or a weaker sales cohort could push both up at once and mask the effect. It also needs a defined "Contract withdrawal" outcome downstream of conversion, which this prototype doesn't model yet. Track the two side by side as a leading/lagging pair and let the data say whether the substitution actually shows up.</p>
-        </div>
-
       </div>
     </div>
 

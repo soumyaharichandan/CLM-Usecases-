@@ -24,7 +24,7 @@
     <div style="display: flex; flex-direction: column; gap: 20px;">
       <span style="font-size: 13px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #4338CA;">UX case study</span>
       <h1 style="margin: 0; font-size: 44px; line-height: 1.15; font-weight: 800; color: #111113;">CLM Enterprise — Supplier Request</h1>
-      <p style="margin: 0; font-size: 19px; line-height: 1.55; color: #4B4A47; max-width: 640px;">Giving a requester a lightweight way to flag a new supplier relationship, and giving a Manager a single, fast decision point to turn it into an active, usable Supplier record.</p>
+      <p style="margin: 0; font-size: 19px; line-height: 1.55; color: #4B4A47; max-width: 640px;">Giving a requester a structured way to submit a prospective supplier for review, and giving a Manager a single point to vet and approve it into an active, usable Supplier record — before, not after, they become a real supplier.</p>
       <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px;">
         <span style="display: inline-flex; align-items: center; height: 30px; padding: 0 14px; border-radius: 999px; background: #F4F4F3; border: 1px solid #E5E3DF; font-size: 13px; font-weight: 600; color: #4B4A47;">Enterprise CLM / Conga-style admin suite</span>
         <span style="display: inline-flex; align-items: center; height: 30px; padding: 0 14px; border-radius: 999px; background: #F4F4F3; border: 1px solid #E5E3DF; font-size: 13px; font-weight: 600; color: #4B4A47;">Vendor onboarding, master data</span>
@@ -35,8 +35,8 @@
     <!-- PROBLEM -->
     <div style="display: flex; flex-direction: column; gap: 18px;">
       <h2 style="margin: 0; font-size: 26px; font-weight: 800; color: #111113;">The problem</h2>
-      <p style="margin: 0; font-size: 16px; line-height: 1.7; color: #33322F;">Before the business can transact with a new supplier, Procurement needs a full Supplier record: business classification, tax and registration identification, one or more locations and contacts, and supporting documents. That's the right bar for an actual, usable supplier record — but it's too much to ask for at the moment someone just wants to flag "we're starting to work with this vendor."</p>
-      <p style="margin: 0; font-size: 16px; line-height: 1.7; color: #33322F;">Without a lighter front door, that early interest lived informally — email, a side conversation, a spreadsheet row — until someone had the time to fill in the full onboarding packet. There was no single moment where a Manager actually signed off on starting the relationship, and no structured record of the request until the Supplier record itself already existed.</p>
+      <p style="margin: 0; font-size: 16px; line-height: 1.7; color: #33322F;">Before the business can transact with a new supplier, Procurement needs a full Supplier record: business classification, tax and registration identification, one or more locations and contacts, and supporting documents. That's the right bar for an actual, usable supplier record — but there was no structured moment to assess a prospective supplier against that bar before they effectively became one. This isn't a lightweight-inquiry problem like Contract Request's; it's a missing vetting gate.</p>
+      <p style="margin: 0; font-size: 16px; line-height: 1.7; color: #33322F;">Without that gate, new supplier relationships got vetted informally — email, a side conversation, a spreadsheet row — until someone filled in the full onboarding packet after the fact. There was no single moment where a Manager actually vetted and signed off on the relationship, and no structured record of the request until the Supplier record itself already existed.</p>
     </div>
 
     <!-- WHO IT'S FOR -->
@@ -100,7 +100,6 @@
         <p style="margin: 0; font-size: 13px; line-height: 1.6; color: #6B6862; font-style: italic;">The branch point in this diagram is the design decision from step 3: there's no "Rejected" terminal state. A request either converts, or it stays open until the Requester withdraws it — Manager and Requester act independently rather than passing a single request back and forth.</p>
         <div style="display: flex; gap: 16px; font-size: 14px; font-weight: 600; margin-top: 4px;">
           <a href="https://claude.ai/artifact/8pTxF71XWKisRKYCmS7xBT" target="_blank" rel="noopener">View prototype →</a>
-          <a href="https://github.com/soumyaharichandan/prototypes-/tree/main/clm-enterprise-supplier-prototype" target="_blank" rel="noopener" style="color: #6B6862;">Source</a>
         </div>
       </div>
 
@@ -134,7 +133,6 @@
         </div>
         <div style="display: flex; gap: 16px; font-size: 14px; font-weight: 600; margin-top: 4px;">
           <a href="https://claude.ai/artifact/LqEfbdLk4JaxFHdERUeQ1Y" target="_blank" rel="noopener">View prototype →</a>
-          <a href="https://github.com/soumyaharichandan/prototypes-/tree/main/clm-enterprise-supplier-request-mapping" target="_blank" rel="noopener" style="color: #6B6862;">Source</a>
         </div>
       </div>
     </div>
@@ -163,63 +161,6 @@
           <span style="font-size: 14px; font-weight: 700; color: #111113;">One collapsible summary before submit</span>
           <p style="margin: 0; font-size: 14px; line-height: 1.6; color: #5B5955;">Request details, Supplier details and Documents each get their own collapsible section on the review screen, with an edit link back into that part of the wizard — so a Requester checks the whole packet in one place instead of re-walking every step to find what to fix.</p>
         </div>
-      </div>
-    </div>
-
-    <!-- SUCCESS METRICS -->
-    <div style="display: flex; flex-direction: column; gap: 18px;">
-      <h2 style="margin: 0; font-size: 26px; font-weight: 800; color: #111113;">How we'd measure success</h2>
-      <p style="margin: 0; font-size: 16px; line-height: 1.7; color: #33322F;">This is a prototype, not a shipped feature, so there's no usage data yet. Each row names the signal that would tell us this specific part is or isn't doing its job.</p>
-
-      <div style="display: flex; flex-direction: column; gap: 20px;">
-
-        <div style="background: #fff; border: 1px solid #E5E3DF; border-radius: 12px; overflow: hidden;">
-          <div style="padding: 16px 20px; border-bottom: 1px solid #E5E3DF; display: flex; align-items: center; gap: 10px;">
-            <span style="flex-shrink: 0; width: 24px; height: 24px; border-radius: 6px; background: #EEF2FF; color: #4338CA; font-size: 13px; font-weight: 800; display: flex; align-items: center; justify-content: center;">1</span>
-            <span style="font-size: 15px; font-weight: 700; color: #111113;">Request submission</span>
-          </div>
-          <div style="display: flex; flex-direction: column;">
-            <div style="padding: 14px 20px; border-bottom: 1px solid #F0EFEC; display: flex; justify-content: space-between; gap: 16px; align-items: baseline;">
-              <span style="font-size: 14px; font-weight: 600; color: #1C1C1A; flex: 1 1 auto;">Vetting-field completeness</span>
-              <span style="font-size: 13px; color: #6B6862; text-align: right; flex: 1 1 260px;">Share of requests submitted with Business Classification and Identification actually filled in vs. left blank — low completeness means Managers are deciding without the information they need.</span>
-            </div>
-            <div style="padding: 14px 20px; display: flex; justify-content: space-between; gap: 16px; align-items: baseline;">
-              <span style="font-size: 14px; font-weight: 600; color: #1C1C1A; flex: 1 1 auto;">Withdrawal rate while pending</span>
-              <span style="font-size: 13px; color: #6B6862; text-align: right; flex: 1 1 260px;">Share of submitted requests the Requester withdraws before a Manager acts — a non-zero rate shows the withdraw path is actually trusted and used, not just available.</span>
-            </div>
-          </div>
-        </div>
-
-        <div style="background: #fff; border: 1px solid #E5E3DF; border-radius: 12px; overflow: hidden;">
-          <div style="padding: 16px 20px; border-bottom: 1px solid #E5E3DF; display: flex; align-items: center; gap: 10px;">
-            <span style="flex-shrink: 0; width: 24px; height: 24px; border-radius: 6px; background: #EEF2FF; color: #4338CA; font-size: 13px; font-weight: 800; display: flex; align-items: center; justify-content: center;">2</span>
-            <span style="font-size: 15px; font-weight: 700; color: #111113;">Manager decision</span>
-          </div>
-          <div style="display: flex; flex-direction: column;">
-            <div style="padding: 14px 20px; border-bottom: 1px solid #F0EFEC; display: flex; justify-content: space-between; gap: 16px; align-items: baseline;">
-              <span style="font-size: 14px; font-weight: 600; color: #1C1C1A; flex: 1 1 auto;">Time to conversion</span>
-              <span style="font-size: 13px; color: #6B6862; text-align: right; flex: 1 1 260px;">Submission → "Convert to Supplier." The number that proves this is actually faster than the old email-and-spreadsheet path.</span>
-            </div>
-            <div style="padding: 14px 20px; display: flex; justify-content: space-between; gap: 16px; align-items: baseline;">
-              <span style="font-size: 14px; font-weight: 600; color: #1C1C1A; flex: 1 1 auto;">Open-request aging</span>
-              <span style="font-size: 13px; color: #6B6862; text-align: right; flex: 1 1 260px;">How long requests sit Submitted with no action from either side — the clearest sign of a Manager backlog, since there's no SLA or queue depth signal built into this prototype yet.</span>
-            </div>
-          </div>
-        </div>
-
-        <div style="background: #fff; border: 1px solid #E5E3DF; border-radius: 12px; overflow: hidden;">
-          <div style="padding: 16px 20px; border-bottom: 1px solid #E5E3DF; display: flex; align-items: center; gap: 10px;">
-            <span style="flex-shrink: 0; width: 24px; height: 24px; border-radius: 6px; background: #EEF2FF; color: #4338CA; font-size: 13px; font-weight: 800; display: flex; align-items: center; justify-content: center;">3</span>
-            <span style="font-size: 15px; font-weight: 700; color: #111113;">Post-conversion</span>
-          </div>
-          <div style="display: flex; flex-direction: column;">
-            <div style="padding: 14px 20px; display: flex; justify-content: space-between; gap: 16px; align-items: baseline;">
-              <span style="font-size: 14px; font-weight: 600; color: #1C1C1A; flex: 1 1 auto;">Early correction rate on new Suppliers</span>
-              <span style="font-size: 13px; color: #6B6862; text-align: right; flex: 1 1 260px;">How often a freshly Active Supplier record needs a correction shortly after conversion — a high rate points either to gaps in the wizard itself, or to the Admin-configured mapping/override rules not matching real data.</span>
-            </div>
-          </div>
-        </div>
-
       </div>
     </div>
 
