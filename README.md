@@ -7,5 +7,6 @@ live, interactive link and details.
 ## Case studies
 
 - [`contract-request-case-study/`](./contract-request-case-study) — Contract Request → Contract flow
+- [`supplier-request-case-study/`](./supplier-request-case-study) — Supplier Request → Supplier flow
 
 Related prototypes live in `soumyaharichandan/prototypes-`.
