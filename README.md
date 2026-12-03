@@ -1,0 +1,11 @@
+# CLM Enterprise — Use Case Studies
+
+Claude Artifact case studies for the CLM Enterprise ("Conga / CLM Enterprise")
+prototype project. Each folder is one case study; see its own README for the
+live, interactive link and details.
+
+## Case studies
+
+- [`contract-request-case-study/`](./contract-request-case-study) — Contract Request → Contract flow
+
+Related prototypes live in `soumyaharichandan/prototypes-`.
