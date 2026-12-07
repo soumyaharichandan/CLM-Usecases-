@@ -11,3 +11,10 @@ live, interactive link and details.
 - [`redline-ai-case-study/`](./redline-ai-case-study) — Redline AI: contract redlining against playbooks in X-Author (standalone bundle, includes both prototypes)
 
 Related prototypes live in `soumyaharichandan/prototypes-`.
+
+## Standalone, offline versions
+
+[`standalone/`](./standalone) has dependency-free HTML copies of both
+case studies, with their prototype links wired to local copies — open
+either file directly in a browser (no server) and click through the
+full flow end to end, offline.
