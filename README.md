@@ -8,5 +8,6 @@ live, interactive link and details.
 
 - [`contract-request-case-study/`](./contract-request-case-study) — Contract Request → Contract flow
 - [`supplier-request-case-study/`](./supplier-request-case-study) — Supplier Request → Supplier flow
+- [`redline-ai-case-study/`](./redline-ai-case-study) — Redline AI: contract redlining against playbooks in X-Author (standalone bundle, includes both prototypes)
 
 Related prototypes live in `soumyaharichandan/prototypes-`.

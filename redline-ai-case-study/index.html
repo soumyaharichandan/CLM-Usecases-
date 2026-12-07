@@ -1,0 +1,1648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Redline AI — design case study</title>
+<style>
+  :root{
+    --ink:#16181D; --body:#33363D; --quiet:#6B7280; --line:#E4E6EA; --line-soft:#F0F1F4;
+    --accent:#8B21F1; --accent-dark:#7A1AD6; --accent-tint:#F7F4FF; --bg:#FFFFFF; --panel:#FAFAFB;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:var(--bg); color:var(--body);
+    font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    font-size:17px; line-height:1.62; -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1140px;margin:0 auto;padding:0 24px}
+  header.hero{border-bottom:1px solid var(--line);padding:72px 0 44px;margin-bottom:0}
+  .eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:650;margin:0 0 18px}
+  h1{max-width:18ch;font-size:46px;line-height:1.1;letter-spacing:-.022em;color:var(--ink);font-weight:680;margin:0 0 18px}
+  .standfirst{font-size:20px;line-height:1.55;color:var(--body);margin:0 0 28px;max-width:66ch}
+  .meta{display:flex;flex-wrap:wrap;gap:10px 28px;font-size:14px;color:var(--quiet);margin:0}
+  .meta b{color:var(--ink);font-weight:620}
+  .links{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+  .links a{
+    display:inline-block;font-size:14px;font-weight:600;text-decoration:none;color:var(--accent-dark);
+    background:var(--accent-tint);border:1px solid #E4D8FB;border-radius:7px;padding:8px 14px;transition:.15s;
+  }
+  .links a:hover{background:#F0E9FE;border-color:#CDC3F7}
+  section{padding:40px 0 4px;scroll-margin-top:16px}
+  h2{scroll-margin-top:24px;font-size:28px;line-height:1.22;letter-spacing:-.015em;color:var(--ink);font-weight:660;margin:0 0 18px}
+  h3{font-size:18px;color:var(--ink);font-weight:650;margin:34px 0 12px}
+  .num{color:var(--accent);font-variant-numeric:tabular-nums}
+  p{margin:0 0 17px;max-width:70ch}
+  strong{color:var(--ink);font-weight:640}
+  ul,ol{margin:0 0 18px;padding-left:22px;max-width:70ch}
+  li{margin:0 0 9px}
+  .lead{font-size:19px;color:var(--ink)}
+  .standfirst-s{font-size:19.5px;line-height:1.5;color:var(--quiet);max-width:60ch;margin:0 0 22px}
+  .after-table{font-size:15.5px;color:var(--quiet);max-width:70ch;margin:-6px 0 20px}
+  .callout{
+    border-left:3px solid var(--accent);background:var(--accent-tint);
+    padding:16px 20px;border-radius:0 8px 8px 0;margin:0 0 22px;max-width:70ch;
+  }
+  .callout p{margin:0}
+  table{border-collapse:collapse;width:100%;margin:6px 0 22px;font-size:15px}
+  th,td{text-align:left;vertical-align:top;padding:12px 14px;border-bottom:1px solid var(--line)}
+  th{font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--quiet);font-weight:650;border-bottom:1px solid var(--line)}
+  td b, td strong{color:var(--ink)}
+  figure{margin:26px 0 30px}
+  figure img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+  figcaption{font-size:13.5px;color:var(--quiet);margin-top:10px}
+  .diagram{margin:22px 0 30px;border:1px solid var(--line);border-radius:10px;padding:18px 16px;background:var(--bg)}
+  .diagram svg{display:block;width:100%;height:auto}
+  .diagram figcaption{margin:12px 2px 0}
+  .split{display:flex;gap:26px;align-items:flex-start;margin:4px 0 0}
+  .splitshot{flex:0 0 300px}
+  .splitshot img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:8px}
+  .cap{font-size:13px;line-height:1.5;color:var(--quiet);margin:9px 0 0}
+  .splitgrid{flex:1;display:flex;flex-direction:column;gap:16px;padding-top:2px}
+  .sgi{border-left:2px solid #E6DEFB;padding-left:14px}
+  .sgt{font-size:16px;font-weight:650;color:var(--ink);margin:0 0 5px}
+  .sgp{font-size:14.5px;line-height:1.6;color:var(--quiet);margin:0}
+  @media (max-width:760px){ .split{flex-direction:column} .splitshot{flex:1 1 auto;max-width:420px} }
+  .drow{display:flex;gap:24px;align-items:flex-start;padding:18px 0;border-top:1px solid var(--line-soft)}
+  .drow + .drow{border-top:1px solid var(--line-soft)}
+  .dtxt{flex:1;min-width:0}
+  .dh{font-size:17px;font-weight:650;color:var(--ink);margin:0 0 6px}
+  .dp{font-size:15px;line-height:1.6;color:var(--quiet);margin:0;max-width:52ch}
+  .dp b{color:var(--ink);font-weight:640}
+  .drow > .dtxt:only-child{max-width:62ch}
+  .dshot{flex:0 0 300px}
+  .dshot img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:7px}
+  .dshot.tall img{max-height:320px;object-fit:cover;object-position:top}
+  .dq{font-size:15px;font-weight:620;color:var(--accent-dark);margin:0 0 5px;max-width:52ch}
+  .pair{display:flex;gap:22px;align-items:flex-start;margin:4px 0 0}
+  .pcol{flex:1;min-width:0}
+  .plab{font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;font-weight:700;color:var(--quiet);margin:0 0 9px}
+  .pcol img{display:block;width:100%;height:auto;max-height:560px;object-fit:cover;object-position:top;border:1px solid var(--line);border-radius:8px}
+  @media(max-width:760px){.pair{flex-direction:column;gap:18px}}
+  @media (max-width:760px){
+    .drow{flex-direction:column;gap:14px}
+    .dshot{flex:1 1 auto;max-width:420px}
+  }
+  .blocklab{font-size:12px;letter-spacing:.07em;text-transform:uppercase;font-weight:700;color:var(--accent-dark);margin:30px 0 10px;padding-bottom:7px;border-bottom:1px solid var(--line)}
+  .proto{font-size:14px;color:var(--quiet);margin:4px 0 0}
+  .proto a{color:var(--accent-dark);text-decoration:none;border-bottom:1px solid #DCCCFA;font-weight:560}
+  .proto a:hover{border-bottom-color:var(--accent)}
+  .hint{color:var(--quiet)}
+  .hotspot{cursor:pointer}
+  .hotspot .chip-bg{fill:var(--accent-tint);stroke:var(--accent);stroke-width:1.25;transition:.15s}
+  .hotspot .chip-tx{fill:var(--accent-dark);transition:.15s}
+  .hotspot:hover .chip-bg{fill:var(--accent);stroke:var(--accent-dark)}
+  .hotspot:hover .chip-tx{fill:#FFFFFF}
+  .hotspot:focus-visible{outline:none}
+  .hotspot:focus-visible .chip-bg{fill:var(--accent);stroke:var(--accent-dark)}
+  .hotspot:focus-visible .chip-tx{fill:#FFFFFF}
+  .modal-back{
+    position:fixed;inset:0;background:rgba(16,18,22,.46);display:none;
+    align-items:center;justify-content:center;padding:24px;z-index:50;
+  }
+  .modal-back.open{display:flex}
+  .modal{
+    background:#fff;border-radius:12px;max-width:520px;width:100%;padding:0;
+    box-shadow:0 18px 48px rgba(16,18,22,.22);max-height:88vh;overflow:auto;
+  }
+  .modal.wide{max-width:820px}
+  .modal-head{
+    position:sticky;top:0;z-index:2;background:#fff;border-bottom:1px solid var(--line);
+    border-radius:12px 12px 0 0;padding:20px 26px 16px;display:flex;align-items:flex-start;gap:16px;
+  }
+  .modal-head .head-text{flex:1;min-width:0}
+  .modal-inner{padding:20px 26px 26px}
+  .modal .flow-body{margin:0}
+  .modal .flow-body svg{display:block;width:100%;height:auto}
+  .modal .flow-foot{font-size:13.5px;color:var(--quiet);margin:0}
+  .modal .x{
+    flex:none;appearance:none;border:1px solid var(--line);background:#fff;color:var(--ink);
+    width:32px;height:32px;border-radius:8px;font-size:18px;line-height:1;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;transition:.15s;
+  }
+  .modal .x:hover{background:var(--accent-tint);border-color:#CDC3F7;color:var(--accent-dark)}
+  .tpl{display:none}
+  .modal h4{margin:0 0 4px;font-size:19px;color:var(--ink);font-weight:650}
+  .modal .tag{display:inline-block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent-dark);background:var(--accent-tint);border-radius:5px;padding:3px 8px;font-weight:650;margin-bottom:8px}
+  .modal p{font-size:15px;margin:0;color:var(--body)}
+  .why{margin-bottom:14px}
+  .why b{color:var(--ink)}
+  .thesis{font-size:21px;line-height:1.45;color:var(--ink);font-weight:620;max-width:50ch;margin:0 0 20px}
+  .thesis b{color:var(--accent-dark);font-weight:660}
+  .costtb{width:100%;border-collapse:collapse;border:1px solid var(--line);border-radius:9px;overflow:hidden;margin:0}
+  .costtb th{font-size:11px;letter-spacing:.06em;text-transform:uppercase;font-weight:700;color:var(--quiet);
+    background:var(--panel);text-align:left;padding:10px 14px;border-bottom:1px solid var(--line)}
+  .costtb td{font-size:14px;line-height:1.5;color:var(--body);padding:13px 14px;border-bottom:1px solid var(--line-soft);vertical-align:top}
+  .costtb tr:last-child td{border-bottom:0}
+  .costtb td.k{font-weight:650;color:var(--ink);width:21%}
+  .costtb td.who{color:var(--quiet)}
+  .costtb td.land{width:17%;font-weight:620;color:var(--accent-dark)}
+  .costtb td.land.open{color:#B9655F}
+  .argblock{border-left:2px solid #CDC3F7;padding:0 0 0 18px;margin:14px 0 0}
+  .argl{font-size:11px;letter-spacing:.06em;text-transform:uppercase;font-weight:700;color:var(--quiet);margin:14px 0 5px}
+  .argl:first-child{margin-top:0}
+  .argblock p.argp{font-size:15px;line-height:1.6;color:var(--quiet);margin:0;max-width:56ch}
+  .argblock p.argp b{color:var(--ink);font-weight:640}
+  .argland{font-size:14px;line-height:1.55;font-weight:620;color:var(--accent-dark);margin:14px 0 0;max-width:56ch}
+  @media(max-width:760px){
+    .costtb,.costtb thead,.costtb tbody,.costtb tr,.costtb td{display:block;width:auto}
+    .costtb thead{display:none}
+    .costtb tr{border-bottom:1px solid var(--line);padding:4px 0}
+    .costtb tr:last-child{border-bottom:0}
+    .costtb td{border-bottom:0;padding:5px 14px}
+    .costtb td.k{font-size:15px;padding-top:12px}
+  }
+
+  /* ---- measurement section ---- */
+  .mtop{border:2px dashed var(--line);background:var(--panel);border-radius:10px;padding:15px 18px;margin:0 0 6px}
+  .mtopl{font-size:11px;letter-spacing:.07em;text-transform:uppercase;font-weight:700;color:var(--quiet);margin:0 0 5px}
+  .mtoph{font-size:22px;font-weight:680;color:var(--ink);margin:0 0 6px}
+  .mstem{height:16px;margin-left:50%;border-left:1px solid #CDC3F7}
+  .mband{font-size:11px;letter-spacing:.07em;text-transform:uppercase;font-weight:700;color:var(--accent-dark);margin:0 0 10px}
+  .mdrv{display:flex;gap:12px;align-items:stretch}
+  .mdv{flex:1;border:1px solid #CDC3F7;background:var(--accent-tint);border-radius:9px;padding:13px 15px;min-width:0}
+  .mdvh{font-size:16px;font-weight:665;color:var(--ink);margin:0 0 6px}
+  .mdvp{font-size:13.5px;line-height:1.55;color:var(--body);margin:0}
+  .maside{border:1px dashed var(--line);border-radius:9px;padding:13px 15px;margin:14px 0 0;background:var(--panel)}
+  @media(max-width:760px){.mdrv{flex-direction:column}}
+
+  .smartbox{border:1px solid #CDC3F7;background:#FBFAFF;border-radius:10px;padding:16px 18px;margin:0 0 16px}
+  .smartbox h4{font-size:16px;font-weight:665;color:var(--ink);margin:0 0 6px}
+  .sgrid{display:flex;flex-direction:column;gap:11px;margin:14px 0 0}
+  .srow{display:flex;gap:13px;align-items:flex-start}
+  .sltr{flex:0 0 26px;height:26px;border-radius:6px;background:var(--accent);color:#fff;font-size:14px;
+    font-weight:700;display:flex;align-items:center;justify-content:center}
+  .srh{font-size:13.5px;font-weight:665;color:var(--ink);margin:0 0 2px}
+  .srp{font-size:13.5px;line-height:1.55;color:var(--quiet);margin:0}
+  .srp b{color:var(--ink);font-weight:640}
+  .gap{display:inline-block;color:#B9655F;background:#FDF7F7;border:1px dashed #E8D3D3;border-radius:5px;
+    padding:1px 7px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;margin-right:6px}
+
+  .fxb{border:1px solid var(--line);border-radius:9px;padding:13px 15px;margin:0 0 10px}
+  .fxb.quiet{border-style:dashed}
+  .fxbh{font-size:14.5px;font-weight:660;color:var(--ink);margin:0 0 7px}
+  .fxcode{font-size:13px;line-height:1.7;color:#45108A;background:#F7F4FF;border:1px solid #E6DEFB;
+    border-radius:7px;padding:10px 13px;margin:0 0 8px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+    overflow-x:auto}
+  .fxbp{font-size:13.5px;line-height:1.55;color:var(--quiet);margin:0}
+  .fxbp b{color:var(--ink);font-weight:640}
+
+  .envbox{border:2px solid var(--accent);background:var(--accent-tint);border-radius:10px;padding:14px 16px;margin:0 0 18px}
+  .envrow{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}
+  .etag{font-size:12.5px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;background:#fff;
+    border:1px solid #CDC3F7;border-radius:6px;padding:3px 9px;color:#45108A}
+  .etag.must{border-width:2px;font-weight:700}
+
+  .mlanes{display:flex;gap:18px;align-items:flex-start}
+  .mlane{flex:1;min-width:0}
+  .mlaneh{font-size:12px;letter-spacing:.05em;text-transform:uppercase;font-weight:700;color:#fff;
+    background:var(--accent-dark);border-radius:8px 8px 0 0;padding:9px 14px;margin:0}
+  .mlanebox{border:1px solid var(--line);border-top:0;border-radius:0 0 8px 8px;padding:4px 14px 11px}
+  .mst{padding:10px 0;border-top:1px solid var(--line-soft)}
+  .mst:first-child{border-top:0}
+  .msth{font-size:13.5px;font-weight:630;color:var(--ink);margin:0 0 5px}
+  .mev{font-size:12.5px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:#45108A;
+    background:#F4F5F7;border:1px solid #E4E6EA;border-radius:5px;padding:2px 7px;display:inline-block;margin:0 0 6px}
+  .mprops{display:flex;flex-wrap:wrap;gap:4px}
+  .mpr{font-size:11.5px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:#5B616B;
+    background:#FAFAFB;border:1px solid #E9EAEE;border-radius:5px;padding:1px 6px}
+  .mpr.key{color:#45108A;background:#F7F4FF;border-color:#CDC3F7;font-weight:700}
+  .mst.spine{background:#FBFAFF;margin:0 -14px;padding:10px 14px}
+  .mst.spine .msth{color:var(--accent-dark);font-weight:700}
+  .mst.spine .mev{background:#F0EAFE;border-color:#CDC3F7;font-weight:700}
+  @media(max-width:760px){.mlanes{flex-direction:column;gap:20px}}
+
+  .evtb{width:100%;border-collapse:collapse;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+  .evtb th{font-size:11px;letter-spacing:.06em;text-transform:uppercase;font-weight:700;color:var(--quiet);
+    background:var(--panel);text-align:left;padding:9px 13px;border-bottom:1px solid var(--line)}
+  .evtb td{font-size:13px;line-height:1.5;color:var(--body);padding:10px 13px;border-bottom:1px solid var(--line-soft);vertical-align:top}
+  .evtb tr:last-child td{border-bottom:0}
+  .evtb tr.spine td{background:var(--accent-tint)}
+  .evtb td.ev code{font-size:12.5px}
+  @media(max-width:760px){
+    .evtb,.evtb tbody,.evtb tr,.evtb td{display:block;width:auto}
+    .evtb thead{display:none}
+    .evtb tr{border-bottom:1px solid var(--line);padding:6px 0}
+    .evtb td{border-bottom:0;padding:4px 13px}
+  }
+
+  .act{padding:13px 0;border-top:1px solid var(--line-soft)}
+  .act:first-of-type{border-top:0;padding-top:0}
+  .acth{font-size:14.5px;font-weight:655;color:var(--ink);margin:0 0 5px}
+  .actp{font-size:13.5px;line-height:1.6;color:var(--quiet);margin:0;max-width:62ch}
+  .actp b{color:var(--ink);font-weight:640}
+  .acttag{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#5B13A8;
+    background:var(--accent-tint);border:1px solid #CDC3F7;border-radius:5px;padding:2px 8px;margin-left:8px;
+    vertical-align:2px;white-space:nowrap}
+  .dont{font-size:13.5px;line-height:1.6;color:#8B3A3A;background:#FDF7F7;border:1px solid #E8D3D3;
+    border-radius:8px;padding:12px 15px;margin:16px 0 0}
+  .dont b{color:#7A2E2E}
+
+  .tlnote{font-size:12.5px;line-height:1.5;color:#8B5A1F;background:#FDF9F2;border:1px dashed #E8DCC6;
+    border-radius:7px;padding:9px 12px;margin:0 0 16px}
+  .tlnote b{color:#7A4E18}
+  .tlwrap{border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:0 0 10px;overflow-x:auto}
+  .tlhead,.tlrow{display:flex;align-items:center;gap:14px;min-width:620px}
+  .tlhead{padding-bottom:8px;border-bottom:1px solid var(--line)}
+  .tlrow{padding:7px 0}
+  .tlname{flex:0 0 185px;font-size:13.5px;font-weight:650;color:var(--ink)}
+  .tlmonths,.tltrack{flex:1;display:grid;grid-template-columns:repeat(8,1fr);gap:3px}
+  .tlmonths span{font-size:11px;letter-spacing:.05em;text-transform:uppercase;font-weight:700;
+    color:var(--quiet);text-align:center}
+  .tltrack{background:repeating-linear-gradient(90deg,transparent,transparent calc(12.5% - 1px),var(--line-soft) calc(12.5% - 1px),var(--line-soft) 12.5%);
+    border-radius:6px;min-height:30px;align-items:center}
+  .tlbar{background:var(--accent);color:#fff;font-size:11.5px;font-weight:650;border-radius:6px;
+    padding:6px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tlbar.soft{background:var(--accent-tint);color:var(--accent-dark);border:1px solid #CDC3F7}
+  .actgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:18px 0 0}
+  .actc{border:1px solid var(--line);border-radius:9px;padding:13px 15px}
+  .actch{font-size:14px;font-weight:660;color:var(--ink);margin:0 0 5px}
+  .actcp{font-size:13px;line-height:1.55;color:var(--quiet);margin:0}
+  @media(max-width:760px){.actgrid{grid-template-columns:1fr}.tlname{flex-basis:130px;font-size:12.5px}}
+  .state{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;
+    border-radius:5px;padding:2px 8px;margin-left:9px;vertical-align:1px;border:1px solid}
+  .state.open{color:#8B5A1F;background:#FDF9F2;border-color:#E8DCC6}
+  .state.built{color:#9A4040;background:#FDF7F7;border-color:#E8D3D3}
+  .state.todo{color:#5B13A8;background:var(--accent-tint);border-color:#CDC3F7}
+  .whogrid{display:flex;gap:12px;align-items:stretch;margin:0 0 6px}
+  .whoc{flex:1;border:1px solid var(--line);border-radius:9px;padding:13px 15px;min-width:0}
+  .whon{font-size:30px;line-height:1;font-weight:680;color:var(--accent);margin:0 0 6px}
+  .whol{font-size:14.5px;font-weight:660;color:var(--ink);margin:0 0 5px}
+  .whod{font-size:13px;line-height:1.5;color:var(--quiet);margin:0}
+  @media(max-width:760px){.whogrid{flex-direction:column}}
+  .an3{display:flex;gap:12px;align-items:stretch;margin:0 0 4px}
+  .an{flex:1;border:1px solid var(--line);border-radius:9px;padding:13px 15px;min-width:0}
+  .ann{font-size:12px;font-weight:700;color:var(--accent);margin:0 0 4px}
+  .anh{font-size:15px;font-weight:660;color:var(--ink);margin:0 0 6px}
+  .anp{font-size:13.5px;line-height:1.55;color:var(--quiet);margin:0}
+  .anp b{color:var(--ink);font-weight:640}
+  @media(max-width:760px){.an3{flex-direction:column}}
+  .protobar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--accent-tint);border:1px solid #E4D8FB;border-radius:9px;padding:11px 15px;margin:0 0 18px}
+  .protobar .pbl{font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;font-weight:700;color:var(--accent-dark);margin:0}
+  .protobar .pbt{font-size:13.5px;line-height:1.5;color:var(--body);margin:0;flex:1;min-width:200px}
+  .protobar a{font-size:13.5px;font-weight:650;color:#fff;background:var(--accent);border-radius:7px;padding:8px 14px;text-decoration:none;white-space:nowrap}
+  .protobar a:hover{background:var(--accent-dark)}
+  @media(max-width:760px){.protobar{align-items:flex-start;flex-direction:column;gap:9px}.protobar a{width:100%;text-align:center;box-sizing:border-box}}
+  footer{padding:46px 0 80px;color:var(--quiet);font-size:14px;border-top:1px solid var(--line)}
+
+  .shell{max-width:1140px;margin:0 auto;padding:0 24px;display:grid;grid-template-columns:208px minmax(0,1fr);gap:56px;align-items:start}
+  .content{min-width:0}
+  .content .wrap{max-width:none;margin:0;padding:0}
+  .rail{position:sticky;top:24px;padding:40px 0 24px}
+  .rail-inner{display:flex;flex-direction:column;gap:3px;border-right:1px solid var(--line);padding-right:18px}
+  .rail-label{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:#9AA0AA;font-weight:680;margin:16px 0 6px}
+  .rail-label:first-child{margin-top:0}
+  .rail a{
+    font-size:13px;line-height:1.35;color:var(--quiet);text-decoration:none;padding:5px 8px;
+    border-radius:6px;border-left:2px solid transparent;transition:.12s;display:block;
+  }
+  .rail a:hover{color:var(--ink);background:var(--panel)}
+  .rail a.on{color:var(--accent-dark);border-left-color:var(--accent);background:var(--accent-tint);font-weight:620}
+  .rail .rn{display:inline-block;width:12px;color:#B6BAC2;font-variant-numeric:tabular-nums}
+  .rail a.on .rn{color:var(--accent)}
+  .rail-cta{display:flex;flex-direction:column;gap:8px;margin-top:20px}
+  .rail .btn{
+    text-align:center;font-size:12.5px;font-weight:620;color:var(--accent-dark);background:var(--accent-tint);
+    border:1px solid #E4D8FB;border-radius:7px;padding:8px 10px;border-left-width:1px;
+  }
+  .rail .btn:hover{background:#F0E9FE;border-color:#CDC3F7;color:var(--accent-dark)}
+
+  .tablewrap{overflow-x:auto;margin:0}
+  .whotable{margin:0;min-width:720px}
+  .whotable th.c,.whotable td.c{text-align:center;width:72px}
+  .whotable th:first-child{width:20%}
+  .whotable td{font-size:14px;line-height:1.5}
+  .whotable tr.bothrow td{background:#FBF9FF}
+  .sn{display:block;font-size:14.5px;font-weight:650;color:var(--ink)}
+  .sr{display:block;font-size:12px;color:#9AA0AA;margin-top:2px}
+  .dot{display:inline-block;width:13px;height:13px;border-radius:50%;border:1px solid var(--line);background:#fff}
+  .dot.on{background:var(--accent);border-color:var(--accent)}
+  .meter{display:flex;gap:3px}
+  .seg{height:5px;width:14px;border-radius:3px;background:#E8E4F2}
+  .seg.on{background:var(--accent)}
+  .rlab{display:block;font-size:11px;color:var(--accent-dark);font-weight:620;margin-top:5px}
+  .dsplit{display:flex;gap:24px;align-items:flex-start;margin:0 0 20px}
+  .dleft{flex:1.35;min-width:0}
+  .dright{flex:1;min-width:0}
+  .dlab{font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;font-weight:700;color:var(--quiet);margin:0 0 9px}
+  .dlab.vio-lab{color:var(--accent-dark)}
+  .dsub{display:block;font-size:11.5px;letter-spacing:0;text-transform:none;font-weight:400;color:#9AA0AA;margin-top:2px}
+  .dstep{display:flex;gap:12px;border:1px solid var(--line);border-radius:9px;background:var(--panel);padding:11px 13px}
+  .dsn{width:18px;flex:none;font-size:12.5px;font-weight:700;color:#C7A6F5}
+  .dsx{flex:1;font-size:14.5px;line-height:1.5;color:var(--body)}
+  .vio{color:var(--accent-dark);font-weight:620}
+  .dconn{height:8px;margin-left:30px;border-left:1px solid var(--line)}
+  .dstep.same{background:#F9F6FF;border-color:#CDC3F7}
+  .dstep.same .dsn{color:var(--accent)}
+  .dsnote{display:block;font-size:12.5px;line-height:1.5;color:var(--quiet);margin-top:3px}
+  .darrow{width:26px;flex:none;display:flex;flex-direction:column;align-items:center;padding-top:86px}
+  .darrowline{display:block;width:1px;height:58px;background:#CDC3F7;flex:none}
+  .dtip{display:block;color:var(--accent);font-size:15px;line-height:1;padding:3px 0}
+  .outcome{border:1px solid #CDC3F7;background:#F9F6FF;border-radius:10px;padding:16px 16px 18px}
+  .ottl{font-size:15.5px;font-weight:650;color:var(--ink);margin:0 0 6px;max-width:none}
+  .otxt{font-size:14.5px;line-height:1.55;color:var(--body);margin:0;max-width:none}
+  .otxt.quiet{color:var(--quiet);margin-top:10px}
+  @media(max-width:760px){
+    .dsplit{flex-direction:column;gap:14px}
+    .darrow{flex-direction:row;width:auto;padding:0;gap:8px}
+    .darrowline{width:48px;height:1px;display:block}
+    .dtip{transform:rotate(90deg)}
+  }
+  .claim{font-size:20.5px;line-height:1.45;color:var(--ink);font-weight:620;max-width:46ch;margin:0 0 12px}
+  .claim-sub{font-size:16px;line-height:1.6;color:var(--quiet);max-width:68ch;margin:0 0 20px}
+  .minilab{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:#9AA0AA;font-weight:680;margin:0 0 10px}
+  .qgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0 0 22px}
+  .qcard{border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:14px 15px 16px}
+  .qn{font-size:11px;font-weight:700;color:var(--accent);letter-spacing:.08em;margin:0 0 7px}
+  .qt{font-size:15px;line-height:1.5;color:var(--body);margin:0;max-width:none}
+  .goals{display:flex;gap:12px;flex-wrap:wrap;margin:0 0 4px}
+  .goal{
+    flex:1;min-width:200px;border:1px solid #CDC3F7;background:#F9F6FF;border-radius:9px;
+    padding:13px 15px;font-size:15px;font-weight:620;color:var(--ink);
+  }
+  @media(max-width:760px){.qgrid{grid-template-columns:minmax(0,1fr)}}
+  .duo{display:flex;gap:16px;align-items:stretch;margin:0 0 18px}
+  .dcol{flex:1;min-width:0;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  .dcol.warn{border-color:#E8D3D3}
+  .dhead{
+    margin:0;padding:11px 16px;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;font-weight:680;
+    background:var(--panel);color:var(--quiet);border-bottom:1px solid var(--line);max-width:none;
+  }
+  .dcol.warn .dhead{background:#FDF7F7;color:#B9655F;border-bottom-color:#E8D3D3}
+  .dline{margin:0;padding:12px 16px;border-bottom:1px solid var(--line-soft);font-size:14.5px;line-height:1.55;color:var(--body);max-width:none}
+  .dline:last-child{border-bottom:0}
+  .dline .sm{display:block;font-size:12.5px;line-height:1.5;color:var(--quiet);margin-top:3px}
+  .dline b{color:var(--ink);font-weight:640}
+  .dline.loopline{background:#FDFCFF}
+  .chipline{display:block;margin-top:9px}
+  @media(max-width:760px){.duo{flex-direction:column}}
+  .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:0 0 18px}
+  .tile{border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:16px 16px 18px}
+  .tlab{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);font-weight:700;margin:0 0 7px}
+  .ttl{font-size:16.5px;font-weight:650;color:var(--ink);line-height:1.3;margin:0 0 7px;max-width:none}
+  .tbody{font-size:14.5px;line-height:1.55;color:var(--quiet);margin:0;max-width:none}
+  .sec-card{border:0;background:transparent}
+  .sec-head{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 18px}
+  .sec-head h2{margin:0;font-size:19px;line-height:1.3;letter-spacing:-.005em;font-weight:660}
+  .sec-head .hsep{color:var(--quiet);font-weight:500}
+  .sec-body{padding:22px 0 0}
+  .sec-body > *:last-child{margin-bottom:0}
+  /* the flow — detail chips */
+  .dchip{font:inherit;font-size:12px;font-weight:650;color:var(--accent-dark);background:var(--accent-tint);border:1px solid #CDC3F7;border-radius:6px;padding:4px 9px;cursor:pointer;transition:.15s}
+  .dchip:hover{background:var(--accent);border-color:var(--accent-dark);color:#FFFFFF}
+  .dchip:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  /* the flow — step 5 drawn on the page */
+  .rmap{border:1px solid var(--accent);border-radius:10px;background:#FDFCFF;padding:16px;margin:0 0 22px}
+  .rmap.bare{border:0;background:transparent;padding:0;margin:0}
+  .rmhead{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+  .rmh{font-size:16px;font-weight:680;color:#5B13A8}
+  .rms{font-size:12.5px;color:var(--quiet)}
+  .rmwrap{display:block}
+  .spokes{display:flex;flex-direction:column;gap:10px}
+  .spoke{border:1px solid #CDC3F7;background:var(--bg);border-radius:9px;padding:10px 12px 11px}
+  .sph{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+  .spn{font-size:13.5px;font-weight:700;color:#5B13A8}
+  .spw{font-size:11px;font-weight:650;color:var(--accent-dark);background:var(--accent-tint);border:1px solid #CDC3F7;border-radius:5px;padding:2px 7px}
+  .sflow{display:flex;align-items:stretch;gap:7px}
+  .sfb{flex:1;border:1px solid #E1E3E8;border-radius:6px;background:#FCFCFD;padding:7px 9px}
+  .sfb.dec{border-color:var(--accent);border-style:dashed;background:var(--bg)}
+  .sfn{font-size:12px;font-weight:650;color:var(--body);line-height:1.25}
+  .sfs{font-size:11px;line-height:1.35;color:#8A8F98;margin-top:3px}
+  .sfa{color:#C3C7CF;font-size:11px;display:flex;align-items:center}
+  .sends{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+  .send{font-size:11px;font-weight:600;color:var(--quiet);background:#F8F8FA;border:1px solid var(--line);border-radius:5px;padding:3px 7px}
+  .send.go{color:#5B13A8;background:var(--accent-tint);border-color:#CDC3F7}
+  .rmloops{display:flex;gap:14px;margin-top:14px;border-top:1px dashed #CDC3F7;padding-top:12px;flex-wrap:wrap}
+  .rmloop{flex:1;min-width:250px;font-size:12px;font-weight:650;color:var(--accent-dark)}
+  .rmloop span{display:block;font-size:11.5px;font-weight:500;color:var(--quiet);margin-top:2px}
+  @media (max-width:860px){
+    .sflow{flex-direction:column}
+    .sfa{display:none}
+  }
+  .ov-grid{display:flex;gap:32px;align-items:flex-start;margin:0 0 22px}
+  .ov-card{
+    width:290px;flex:none;border:1px solid var(--line);border-radius:10px;background:var(--panel);
+    padding:18px 16px;
+  }
+  .ov-card-label{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:#9AA0AA;font-weight:680;margin:0 0 12px}
+  .vstep{display:flex;gap:12px;align-items:flex-start;font-size:14.5px;line-height:1.3;color:var(--ink)}
+  .vstep b{font-weight:650}
+  .vtext{font-size:12.5px;line-height:1.5;color:var(--quiet);font-weight:400}
+  .dot{
+    width:22px;height:22px;flex:none;border-radius:50%;border:1px solid var(--line);background:#fff;
+    color:var(--quiet);font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;
+  }
+  .dot.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  .vline{width:1px;height:22px;background:var(--line);margin:4px 0 4px 11px}
+  .ov-rows{flex:1;min-width:0}
+  .ov-callout{margin-left:0;max-width:none}
+  .rrow{padding:14px 0;border-bottom:1px solid var(--line-soft)}
+  .rrow:first-child{padding-top:0}
+  .rrow.last{border-bottom:0;padding-bottom:0}
+  .rlab{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:#9AA0AA;font-weight:680;margin:0 0 5px}
+  .rrow p:last-child{font-size:16px;line-height:1.58;margin:0;max-width:none}
+  @media(max-width:760px){
+    .tiles{grid-template-columns:minmax(0,1fr)}
+    .ov-grid{flex-direction:column;gap:22px}
+    .ov-card{width:100%}
+  }
+  @media(max-width:900px){
+    .shell{display:block;padding:0 24px}
+    .rail{position:static;padding:28px 0 0}
+    .rail-inner{border-right:0;border-bottom:1px solid var(--line);padding:0 0 18px;flex-flow:row wrap;gap:6px 8px;align-items:center}
+    .rail-label{width:100%;margin:8px 0 2px}
+    .rail a{border-left:0;border:1px solid var(--line);padding:6px 10px}
+    .rail a.on{border-color:#CDC3F7}
+    .rail-cta{flex-direction:row;margin-top:10px}
+  }
+  @media(max-width:640px){
+    h1{font-size:34px} h2{font-size:23px} body{font-size:16px}
+    .standfirst{font-size:18px} header.hero{padding:48px 0 32px}
+    table{font-size:14px} th,td{padding:10px 8px}
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <p class="eyebrow">Conga · CLM · Case study</p>
+    <h1>Redline AI</h1>
+    <p class="standfirst">An agent that reads a contract against a written standard and marks it up inside X-Author — and an interface that lets a reviewer check every mark it makes.</p>
+    <p class="meta"><span><b>Role</b> Product design — end to end</span><span><b>Surface</b> X-Author · Solutions Setup</span><span><b>Year</b> 2026</span></p>
+    <div class="links">
+      <a href="authoring-prototype.html">Authoring prototype</a>
+      <a href="review-prototype.html">Review prototype</a>
+      <a href="https://claude.ai/artifact/5uJ2uAFKZyotgNUwX9Rd7Q">Wireframe boards</a>
+    </div>
+  </div>
+</header>
+
+<main class="shell">
+<nav class="rail" aria-label="On this page">
+  <div class="rail-inner">
+    <p class="rail-label">Background and context</p>
+    <a href="#work">How the work ran</a>
+    <a href="#overview">Overview</a>
+    <a href="#business">The business problem</a>
+    <a href="#constraints">The constraints</a>
+    <a href="#designproblem">The design problem</a>
+    <a href="#decisions">Product decisions</a>
+    <a href="#users">The users</a>
+    <a href="#flow">The flow</a>
+    <p class="rail-label">Design walkthrough</p>
+    <a href="#authoring"><span class="rn">1</span> Authoring the playbook</a>
+    <a href="#results"><span class="rn">2</span> Reviewing the results</a>
+    <p class="rail-label">Outcome</p>
+    <a href="#cost">Where the cost belonged</a>
+    <a href="#kpi">KPI: How we would know it worked</a>
+    <a href="#usability">Usability testing</a>
+    <a href="#next">Next actions</a>
+    <a href="#named">Decisions worth naming</a>
+    <div class="rail-cta">
+      <a class="btn" href="authoring-prototype.html">Authoring prototype</a>
+      <a class="btn" href="review-prototype.html">Review prototype</a>
+    </div>
+  </div>
+</nav>
+<div class="content">
+
+<section>
+  <div class="wrap">
+    <div class="sec-card">
+      <div class="sec-head"><h2 id="work">How the work ran</h2></div>
+      <div class="sec-body">
+
+        <p class="thesis">Eight months, <b>February to September 2026</b>, across two surfaces and three groups of users.</p>
+
+        <div class="tlnote"><b>Phasing to confirm.</b> The range is yours; the spans below are my proposal from how the work actually unfolded in this project. Correct any of them and I will redraw.</div>
+
+        <div class="tlwrap">
+          <div class="tlhead">
+            <div class="tlname"></div>
+            <div class="tlmonths">
+              <span>Feb</span><span>Mar</span><span>Apr</span><span>May</span><span>Jun</span><span>Jul</span><span>Aug</span><span>Sep</span>
+            </div>
+          </div>
+
+          <div class="tlrow">
+            <div class="tlname">Cross-team collaboration</div>
+            <div class="tltrack"><div class="tlbar soft" style="grid-column:1 / span 8">continuous &mdash; product, engineering, legal SMEs</div></div>
+          </div>
+
+          <div class="tlrow">
+            <div class="tlname">User research workshop</div>
+            <div class="tltrack"><div class="tlbar" style="grid-column:1 / span 2">Feb &ndash; Mar</div></div>
+          </div>
+
+          <div class="tlrow">
+            <div class="tlname">UX design</div>
+            <div class="tltrack"><div class="tlbar" style="grid-column:2 / span 5">Mar &ndash; Jul</div></div>
+          </div>
+
+          <div class="tlrow">
+            <div class="tlname">Prototype flow testing</div>
+            <div class="tltrack"><div class="tlbar" style="grid-column:4 / span 4">May &ndash; Aug</div></div>
+          </div>
+
+          <div class="tlrow">
+            <div class="tlname">Usability study</div>
+            <div class="tltrack"><div class="tlbar" style="grid-column:7 / span 2">Aug &ndash; Sep</div></div>
+          </div>
+        </div>
+
+        <p class="cap">The usability study sits late by necessity &mdash; it ran against both working prototypes, so it could not happen until they existed. Cross-team collaboration runs the full width because it was not a phase: the constraints that shaped the rule form came out of it continuously.</p>
+
+        <div class="actgrid">
+          <div class="actc"><p class="actch">User research workshop</p><p class="actcp">Framing sessions with legal counsel on how playbooks are written and what a review has to answer. This is where the authoring model &mdash; several playbooks per contract type, scoped by context &mdash; came from.</p></div>
+          <div class="actc"><p class="actch">UX design</p><p class="actcp">Both surfaces: rule and playbook authoring in Solutions Setup, and the review and redline experience in X-Author. One vocabulary held across both.</p></div>
+          <div class="actc"><p class="actch">Prototype flow testing</p><p class="actcp">Walking the built flows rather than reviewing static frames &mdash; which is how the gaps in the authoring sequence surfaced while they were still cheap to change.</p></div>
+          <div class="actc"><p class="actch">Usability study</p><p class="actcp">Seven participants across three groups, both prototypes. Findings and what they do and do not tell us are set out below.</p></div>
+          <div class="actc"><p class="actch">Cross-team collaboration</p><p class="actcp">Product and engineering on what each decision would cost, legal SMEs on whether the vocabulary matched how counsel actually work. Three of the decisions in this case study were settled here, not at a desk.</p></div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<section>
+  <div class="wrap">
+    <div class="sec-card">
+      <div class="sec-head"><h2 id="overview">Overview<span class="hsep">:</span> what redlining is, and why it is needed</h2></div>
+      <div class="sec-body">
+        <p class="standfirst-s">Two companies write their rules down. Somebody then reads every line and asks whether it is fair to us.</p>
+        <div class="ov-grid">
+        <div class="ov-card">
+          <p class="ov-card-label">One line, four moves</p>
+          <div class="vstep"><span class="dot">1</span><span><b>Read the line</b><br><span class="vtext">as the other side wrote it</span></span></div>
+          <div class="vline"></div>
+          <div class="vstep"><span class="dot">2</span><span><b>Compare</b><br><span class="vtext">with the answer we want: 30 days, 30 days' notice, secrets kept</span></span></div>
+          <div class="vline"></div>
+          <div class="vstep"><span class="dot">3</span><span><b>Judge the gap</b><br><span class="vtext">how far short, and does it matter</span></span></div>
+          <div class="vline"></div>
+          <div class="vstep"><span class="dot on">4</span><span><b>Redline it</b><br><span class="vtext">mark the line and write a better version in</span></span></div>
+        </div>
+        <div class="ov-rows">
+          <div class="rrow">
+            <p class="rlab">What a contract is</p>
+            <p>Two companies want to work together, so they write the rules down. Each side already knows the answers it wants before it reads a word.</p>
+          </div>
+          <div class="rrow">
+            <p class="rlab">Why it is slow</p>
+            <p>That four-move loop runs on every line. A big contract has dozens, and the one you skip is usually the one that costs money later.</p>
+          </div>
+          <div class="rrow">
+            <p class="rlab">Why it is hard</p>
+            <p>Clauses move together, like the pieces of a tower. Agree to pay later and the charge for paying late matters more; cap what you owe and the promise to cover the other side's costs has to be read again, because the cap may let it through.</p>
+          </div>
+          <div class="rrow last">
+            <p class="rlab">Who can do it</p>
+            <p>Only someone holding the whole contract in their head and seeing what moves what: <strong>a senior lawyer</strong>, the busiest person in the room. Every clause a junior cannot settle alone ends up on their desk.</p>
+          </div>
+        </div>
+        </div>
+        <div class="callout ov-callout"><p><strong>Redline AI reads the contract and writes those marks for you</strong>, right inside X-Author, where the contract is already open.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="sec-card">
+      <div class="sec-head"><h2 id="business">The business problem</h2></div>
+      <div class="sec-body">
+        <p class="standfirst-s">Contract review is the step deals wait on, and it cannot be pushed down the org — so it costs on four fronts at once.</p>
+
+        <div class="tiles">
+          <div class="tile">
+            <p class="tlab">Time</p>
+            <p class="ttl">The deal waits for the review</p>
+            <p class="tbody">Every contract queues behind a reviewer. Signature slips, and the revenue booked against it slips with it.</p>
+          </div>
+          <div class="tile">
+            <p class="tlab">Money</p>
+            <p class="ttl">Hourly counsel, and terms nobody checked</p>
+            <p class="tbody">Overflow goes outside at hourly rates. A weak liability cap or an auto-renewal is paid for later, in cash or in dispute.</p>
+          </div>
+          <div class="tile">
+            <p class="tlab">Capacity</p>
+            <p class="ttl">Senior time on standard lines</p>
+            <p class="tbody">The scarcest people in legal spend the day confirming that standard clauses are standard, instead of judging the exceptions.</p>
+          </div>
+          <div class="tile">
+            <p class="tlab">Efficiency</p>
+            <p class="ttl">One contract, read twice</p>
+            <p class="tbody">A reviewer who cannot interpret a rule escalates it. And each works from memory, so the same contract type comes out differently.</p>
+          </div>
+        </div>
+
+        <p class="after-table">Volume grows with the business; headcount in legal does not. Reviewing harder is not an option available to anyone.</p>
+        <div class="callout"><p><strong>Redline AI does the reading against a written standard.</strong> A reviewer opens a contract already marked up — exceptions first, the same rules every time — and senior judgement goes to the calls that need it instead of the search.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="sec-card">
+      <div class="sec-head"><h2 id="constraints">The constraints</h2></div>
+      <div class="sec-body">
+        <p class="standfirst-s">Knowing exactly what the agent is good at, and what it is not, is what the design is built on.</p>
+
+        <div class="duo">
+          <div class="dcol">
+            <p class="dhead">The agent is good at</p>
+            <p class="dline">Reading every clause of every contract, at volume, without tiring.</p>
+            <p class="dline">Matching wording against a standard clause it has been given.</p>
+            <p class="dline">Scoring one clause against stated thresholds, the same way each time.</p>
+          </div>
+          <div class="dcol warn">
+            <p class="dhead">It is not reliable at</p>
+            <p class="dline">Being right every time — and a confident wrong mark gets accepted.</p>
+            <p class="dline">Seeing how one clause changes the risk in another.</p>
+            <p class="dline">Catching language that reads as standard while a carve-out moves the risk.</p>
+          </div>
+        </div>
+
+        <div class="callout"><p><strong>Design for the second column.</strong> Every result carries its standard, its reasoning and its severity; dependencies are written by counsel, not inferred; the clause is shown beside the playbook position; and reject is one click. The decision stays with the reviewer, who is accountable for it.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="sec-card">
+      <div class="sec-head"><h2 id="designproblem">The design problem</h2></div>
+      <div class="sec-body">
+        <p class="claim">A reviewer is accountable for every mark, so they can only accept what they can verify.</p>
+        <p class="claim-sub">Each result has to carry the standard it was judged against, the reasoning and the severity, with accept, reject or correct as one action. <strong>Verification must be faster than re-reading the clause.</strong></p>
+
+        <p class="minilab">Four questions the design has to answer</p>
+        <div class="qgrid">
+          <div class="qcard"><p class="qn">01</p><p class="qt"><strong>How do you design around an AI</strong> so it is more accurate — twisted language caught early or designed out, and clause dependencies understood?</p></div>
+          <div class="qcard"><p class="qn">02</p><p class="qt"><strong>Which standard</strong> is this contract being judged against?</p></div>
+          <div class="qcard"><p class="qn">03</p><p class="qt"><strong>A deviation, a missing clause, an extra one</strong> — how is each one handled?</p></div>
+          <div class="qcard"><p class="qn">04</p><p class="qt"><strong>What goes in front of the user at the decision,</strong> so a paralegal or a non-legal stakeholder can also act?</p></div>
+        </div>
+
+        <p class="minilab">What success looks like</p>
+        <div class="goals">
+          <div class="goal">High AI efficiency</div>
+          <div class="goal">Less legal cost and time</div>
+          <div class="goal">Non-legal stakeholder engagement</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="sec-card">
+      <div class="sec-head"><h2 id="decisions">Product decisions</h2></div>
+      <div class="sec-body">
+        <p class="standfirst-s">What the user interviews pointed to: legal keeps the judgement, the product scales the running of it.</p>
+
+        <div class="dsplit">
+          <div class="dleft">
+            <p class="dlab">Legal counsel decide<span class="dsub">in Solutions Setup, per contract type and context</span></p>
+            <div class="dstep"><span class="dsn">1</span><span class="dsx"><strong>The standard clauses</strong> — approved language, and its fields become <span class="vio">smart fields</span> with the values counsel allow.</span></div>
+            <div class="dconn"></div>
+            <div class="dstep"><span class="dsn">2</span><span class="dsx"><strong>What makes a clause risky</strong> — a <span class="vio">clause rule</span> each: favourable position, thresholds, risk levels.</span></div>
+            <div class="dconn"></div>
+            <div class="dstep"><span class="dsn">3</span><span class="dsx"><strong>The document and compliance requirements</strong>, the same way — <span class="vio">document rules</span>.</span></div>
+            <div class="dconn"></div>
+            <div class="dstep"><span class="dsn">4</span><span class="dsx"><strong>What a standard contract looks like per type</strong> — the rules it must satisfy: the <span class="vio">playbook</span>.</span></div>
+          </div>
+
+          <div class="darrow"><span class="darrowline"></span><span class="dtip">&#8594;</span><span class="darrowline"></span></div>
+
+          <div class="dright">
+            <p class="dlab vio-lab">The product runs<span class="dsub">every document that comes in</span></p>
+            <div class="outcome">
+              <p class="ottl">5 · Redline AI runs those rules</p>
+              <p class="otxt">On every contract that arrives. It applies the standard; it does not invent one.</p>
+              <p class="otxt quiet">So every result points back to a rule a human wrote — the check on the accuracy risk named above.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="callout"><p><strong>The standard is written by the people accountable for it.</strong> The agent is the thing that runs it at volume.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="sec-card">
+      <div class="sec-head"><h2 id="users">The users</h2></div>
+      <div class="sec-body">
+        <p class="standfirst-s">Five people, two jobs. Legal expertise falls down the list, reliance on the agent rises to meet it — and junior legal does both jobs.</p>
+
+        <div class="tablewrap">
+        <table class="whotable">
+          <thead>
+            <tr>
+              <th>Who</th>
+              <th class="c">Writes</th>
+              <th class="c">Runs</th>
+              <th>Reliance on the agent</th>
+              <th>What they need from a result</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="sn">Legal counsel</span><span class="sr">owns the company position</span></td>
+              <td class="c"><span class="dot on"></span></td>
+              <td class="c"><span class="dot"></span></td>
+              <td><span class="meter"><i class="seg on"></i><i class="seg"></i><i class="seg"></i><i class="seg"></i></span><span class="rlab">low</span></td>
+              <td><strong>Control.</strong> One place to set the standard clause, the smart field values and the thresholds, and have the change hold everywhere.</td>
+            </tr>
+            <tr>
+              <td><span class="sn">Legal admin / ops</span><span class="sr">keeps the library current</span></td>
+              <td class="c"><span class="dot on"></span></td>
+              <td class="c"><span class="dot"></span></td>
+              <td><span class="meter"><i class="seg on"></i><i class="seg on"></i><i class="seg"></i><i class="seg"></i></span><span class="rlab">low</span></td>
+              <td><strong>Change visibility.</strong> Which rules are outdated, and which playbooks carry them.</td>
+            </tr>
+            <tr class="bothrow">
+              <td><span class="sn">Junior legal</span><span class="sr">qualified, newer — works both sides</span></td>
+              <td class="c"><span class="dot on"></span></td>
+              <td class="c"><span class="dot on"></span></td>
+              <td><span class="meter"><i class="seg on"></i><i class="seg on"></i><i class="seg"></i><i class="seg"></i></span><span class="rlab">medium</span></td>
+              <td><strong>The reasoning, both ways.</strong> Reviewing: the rule behind a mark they did not write. Authoring: the same objects, editable, under counsel's position.</td>
+            </tr>
+            <tr>
+              <td><span class="sn">Contract manager</span><span class="sr">commercial, not qualified legal</span></td>
+              <td class="c"><span class="dot"></span></td>
+              <td class="c"><span class="dot on"></span></td>
+              <td><span class="meter"><i class="seg on"></i><i class="seg on"></i><i class="seg on"></i><i class="seg"></i></span><span class="rlab">high</span></td>
+              <td><strong>Severity and consequence.</strong> Settle low and medium risk, route the rest to legal with the reasoning attached.</td>
+            </tr>
+            <tr>
+              <td><span class="sn">Non-legal stakeholder</span><span class="sr">sales, procurement, finance</span></td>
+              <td class="c"><span class="dot"></span></td>
+              <td class="c"><span class="dot on"></span></td>
+              <td><span class="meter"><i class="seg on"></i><i class="seg on"></i><i class="seg on"></i><i class="seg on"></i></span><span class="rlab">total</span></td>
+              <td><strong>Plain language and a safe default.</strong> What is standard, what is not, and who to ask — without accepting risk alone.</td>
+            </tr>
+          </tbody>
+        </table>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="sec-card">
+      <div class="sec-head"><h2 id="flow">The flow</h2></div>
+      <div class="sec-body">
+
+        <p class="standfirst-s">Five steps. The first three are authored ahead of any review and reused; the last two run on each contract that matches.</p>
+
+        <div class="duo">
+          <div class="dcol">
+            <p class="dhead">Authored &mdash; per context, in Solutions Setup</p>
+            <p class="dline"><b>1 &middot; Clause rule</b> &mdash; the standard text, its <span class="vio">smart fields</span> and the values counsel allow, and the conditions that make a deviation risky.<span class="chipline"><button type="button" class="dchip hotspot" data-flow="Clause rule" data-note="Six steps, from picking the clause to the result explaining itself in review.">Detail flow &rarr;</button></span></p>
+            <p class="dline"><b>1 &middot; Document rule</b> &mdash; the same form with the scope flipped: attach the regulation or standard the contract must adhere to, its text is extracted, and the rest is authored exactly as a clause rule.<span class="chipline"><button type="button" class="dchip hotspot" data-flow="Document rule" data-note="Six steps. Only the first three differ from a clause rule.">Detail flow &rarr;</button></span></p>
+            <p class="dline"><b>2 &middot; Playbook</b> &mdash; scoped by contract type, intent, source and legal entity, so one contract type carries several and counsel keep publishing more.<span class="chipline"><button type="button" class="dchip hotspot" data-flow="Playbook" data-note="Six steps, from naming the contract type to a published standard.">Detail flow &rarr;</button></span></p>
+            <p class="dline"><b>3 &middot; Published</b> &mdash; the standard every contract of that context is judged against.<span class="sm">A state, not a screen. Nothing opens from it.</span></p>
+          </div>
+          <div class="dcol">
+            <p class="dhead">Run &mdash; each matching contract, in X-Author</p>
+            <p class="dline"><b>4 &middot; Open it, confirm the standard, let it run</b> &mdash; the contract on the left, the agent in the panel on the right. Run the playbook it detected, or change it.<span class="sm">Watch the four stages, or minimise it and keep reading the contract.</span></p>
+            <p class="dline"><b>5 &middot; Work the results</b> &mdash; filter, then apply, ignore or correct.<span class="sm">Four sub-flows sit under it: playbook analysis, suggestion, details, and switch playbook.</span><span class="chipline"><button type="button" class="dchip hotspot" data-flow="Work the results" data-note="Analysis is where the reviewer decides. The other three are reached from a finding read there.">Detail flow &rarr;</button></span></p>
+            <p class="dline loopline"><b>&#8630; And back</b> &mdash; a clause no rule covers goes to the playbook as a new rule; a playbook chosen wrongly is switched and re-run, with the changes already applied kept.</p>
+          </div>
+        </div>
+
+        <div class="callout"><p><strong>The left column is written once and read many times.</strong> The right column runs every time a contract arrives &mdash; which is why the standard behind a result has to be readable from inside the review, by whoever happens to be holding the contract.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+
+<section>
+  <div class="wrap">
+    <div class="sec-card">
+      <div class="sec-head"><h2 id="authoring"><span class="num">1.</span> Authoring the playbook</h2></div>
+      <div class="sec-body">
+        <div class="protobar">
+          <p class="pbl">Prototype</p>
+          <p class="pbt">Everything in this section is walkable &mdash; the rules library, the Create Rule form, both scopes, and building a playbook from them.</p>
+          <a href="authoring-prototype.html">Open the authoring prototype &rarr;</a>
+        </div>
+        <p>Those wanted answers, written down and kept in one place, are a <strong>playbook</strong> &mdash; the standard every contract gets judged against. Writing it is the first job in the product, and it happens long before any contract arrives.</p>
+        <p class="why"><b>Why it exists.</b> A result is only trusted if the standard behind it can be read. The playbook had to explain itself, or every question goes back to whoever wrote it.</p>
+        <p class="why"><b>What the user does.</b> Counsel writes a rule &mdash; the standard clause, its smart fields, the conditions that make it risky &mdash; and groups rules into a playbook for a contract type and context.</p>
+
+        <p class="blocklab">Where it lives</p>
+        <p>Two libraries in Solutions Setup. A rule is written once and carried by as many playbooks as it fits, which is the decision everything else here depends on.</p>
+        <figure>
+          <img src="img/authoring-libraries.png" alt="Playbooks and rules libraries in Solutions Setup" />
+          <figcaption>Playbooks Library and Rules Library, with type filters, rule counts and auto-apply per playbook.</figcaption>
+        </figure>
+        <p>Cards suit playbooks, which are few and distinct. Rules are a reference set that grows to hundreds, where every question is comparative &mdash; which cover MSA, which are document&#8209;scoped, which are used nowhere, which have gone stale since the clause they were written from moved.</p>
+        <figure>
+          <img src="img/wireframe-rules-list.png" alt="Wireframe of the rules library in list view, with scope, match range, risk levels and reuse count as columns" />
+          <figcaption><strong>Wireframe.</strong> The list view for rules: match range and reuse count become columns, so strictness can be compared across the set and a rule carried by no playbook is visible at a glance.</figcaption>
+        </figure>
+
+        <p class="blocklab">Writing a clause rule</p>
+        <div class="drow">
+          <div class="dtxt">
+            <p class="dh">How loosely to match</p>
+            <p class="dp">Contracts never use the same words twice, so a rule cannot look for a string. <b>Semantic match range</b> hands the tolerance to the person who knows what a liability cap looks like when it is worded badly, rather than claiming the matching is reliable.</p>
+          </div>
+          <div class="dshot"><img src="img/crop-match.png" alt="Clause and semantic match range fields" /></div>
+        </div>
+        <div class="drow">
+          <div class="dtxt">
+            <p class="dh">The text comes from the library, by reference</p>
+            <p class="dp">Selecting a clause gives the rule a <b>reference to it</b>: the standard text is pulled from the clause library and the smart field values filled in. Nothing is typed here and nothing can be edited directly &mdash; the form says so in place. If counsel could retype the standard, every rule would drift into its own wording and nothing could be compared across playbooks.</p>
+          </div>
+          <div class="dshot"><img src="img/crop-clausetext.png" alt="Generated standard clause text, not directly editable" /></div>
+        </div>
+        <div class="drow">
+          <div class="dtxt">
+            <p class="dh">Risk is written as conditions</p>
+            <p class="dp">Four levels, each holding conditions counsel write themselves: <em>capped at fees paid in the preceding 12 months</em> against <em>exceeds 12 months of fees or is uncapped</em>. Every severity a reviewer sees traces back to a line someone wrote here.</p>
+          </div>
+          <div class="dshot"><img src="img/crop-risklevels.png" alt="Favorable and high risk conditions" /></div>
+        </div>
+
+        <p class="blocklab">Writing a document rule</p>
+        <p>Not every standard a contract is held to is a clause. A document rule is about a <strong>document or regulation the contract has to adhere to</strong> &mdash; GDPR, a European standard, a policy the business has committed to. Counsel uploads that document and its contents are extracted into the rule.</p>
+        <p>It is not a second authoring model. It is <strong>the same Create Rule form with one toggle flipped</strong> &mdash; and the toggle changes exactly one field.</p>
+
+        <div class="dstep"><span class="dsn">1</span><span class="dsx">Set <span class="vio">Rule Scope</span> to Document. <span class="dsnote">Standard Clause Text becomes Document Text, and gains an Attach Document affordance. Nothing else on the form moves.</span></span></div>
+        <div class="dconn"></div>
+        <div class="dstep"><span class="dsn">2</span><span class="dsx">Attach the document the contract has to adhere to &mdash; or paste its text. <span class="dsnote">A regulation, a standard, a policy the business has committed to. PDF, DOCX or TXT.</span></span></div>
+        <div class="dconn"></div>
+        <div class="dstep"><span class="dsn">3</span><span class="dsx">Its contents are extracted into the field, and stay <span class="vio">editable</span>. <span class="dsnote">Extraction is a starting point, not a commitment. Counsel can cut it down to the part that matters before anything is authored on top of it.</span></span></div>
+        <div class="dconn"></div>
+        <div class="dstep same"><span class="dsn">4</span><span class="dsx">From here it is a clause rule. <span class="dsnote">Smart fields marked in that text and the values they may read as, then evaluation criteria, conditions, and Create. The same steps, the same order, the same vocabulary.</span></span></div>
+
+        <div class="drow">
+          <div class="dtxt">
+            <p class="dh">The attached file stays named, next to the text it produced</p>
+            <p class="dp">The source sits beside the label with a remove control, so the extracted text is never orphaned from where it came from. A reviewer looking at a finding months later can ask <b>which document said so</b> &mdash; and the rule still knows.</p>
+          </div>
+          <div class="dshot"><img src="img/rule-doc-text.png" alt="Document Text with the attached file named beside the label and its extracted contents in the field" /></div>
+        </div>
+        <p>The single fork is step 1. Counsel do not learn a second form, a second vocabulary or a second mental model &mdash; they learn one more toggle, and the thing they were already good at carries over.</p>
+
+        <p class="blocklab">Creating a playbook</p>
+        <p>A playbook is assembled, not written. It names the context it covers &mdash; contract type, intent, source and legal entity &mdash; and then makes two decisions that matter more than the rest.</p>
+        <div class="drow">
+          <div class="dtxt">
+            <p class="dh">Rules are selected, never rewritten</p>
+            <p class="dp">The field is a picker over the rules library, and what the playbook holds are <b>references</b>. Change a rule there and every playbook carrying it follows &mdash; which is what makes one rule worth writing carefully.</p>
+          </div>
+          <div class="dshot"><img src="img/crop-rules.png" alt="Rules picker with one rule selected as a chip" /></div>
+        </div>
+        <div class="drow">
+          <div class="dtxt">
+            <p class="dh">A control that explains why it is closed</p>
+            <p class="dp">Dependencies cannot be set until two rules are selected, so the section says so in place rather than greying out a button. Dependencies between clauses are what the agent cannot infer reliably, so they are stated by counsel &mdash; the constraint turned into a step.</p>
+          </div>
+          <div class="dshot"><img src="img/crop-deps.png" alt="Rule dependencies with an explanation of why it is unavailable" /></div>
+        </div>
+        <p>Nothing on the form asks counsel to write legal language. It asks them to decide scope, pick rules, state dependencies and choose whether it runs by itself.</p>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+
+
+<section>
+  <div class="wrap">
+    <div class="sec-card">
+      <div class="sec-head"><h2 id="results"><span class="num">2.</span> Reviewing the results</h2></div>
+      <div class="sec-body">
+        <div class="protobar">
+          <p class="pbl">Prototype</p>
+          <p class="pbt">Run a redline end to end &mdash; the findings list, opening one, all three suggestion tabs, and switching the playbook mid-review.</p>
+          <a href="review-prototype.html">Open the review prototype &rarr;</a>
+        </div>
+        <p class="why"><b>Why it exists.</b> This is where the time is spent. Everything before it exists to make this list worth trusting.</p>
+        <p class="why"><b>What the user does.</b> Reads the verdict, works down the findings, and applies, corrects or ignores each one &mdash; or switches the standard if it was the wrong one to begin with.</p>
+
+        <p class="blocklab">Working the results</p>
+        <div class="split">
+          <div class="splitshot">
+            <img src="img/results.png" alt="The results panel: summary, filters, and findings grouped by kind" />
+            <p class="cap">One panel, read top to bottom: the verdict, then the findings grouped by kind.</p>
+          </div>
+          <div class="splitgrid">
+            <div class="sgi">
+              <p class="sgt">It opens with a verdict, not a list</p>
+              <p class="sgp">Risk score, counts split between document and clause rules, and a line reading <b>3 missing, 2 extra</b>. A reviewer knows the shape of the problem before scrolling into it.</p>
+            </div>
+            <div class="sgi">
+              <p class="sgt">Grouped by kind, not by severity</p>
+              <p class="sgp">Severity is a badge on the row. The groups are about <b>what kind of thing was found</b>, because what each kind can show is different: a deviation has a redline to offer, a missing clause has nothing to compare and offers an insert instead.</p>
+            </div>
+            <div class="sgi">
+              <p class="sgt">Every row is one decision</p>
+              <p class="sgp">Nothing is applied in bulk and nothing is applied on the reviewer&rsquo;s behalf. The list is a queue of judgements, which is why it is worth narrowing before working down it.</p>
+            </div>
+          </div>
+        </div>
+
+        <p class="blocklab">Opening one</p>
+        <p>The findings arrive closed. Opening one is the whole interaction, and the decision that shapes it is where the evidence goes.</p>
+        <div class="pair">
+          <div class="pcol">
+            <p class="plab">Closed</p>
+            <img src="img/proto-results.png" alt="Clause Rules, thirteen findings closed, each with a severity badge" />
+          </div>
+          <div class="pcol">
+            <p class="plab">Opened</p>
+            <img src="img/proto-finding-open.png" alt="One finding opened in place: score, why it is flagged, the clause, the favourable position" />
+          </div>
+        </div>
+        <p class="cap">Thirteen clause rules, <b>0 / 13 actioned</b>. Opening Payment Terms unfolds it where it sits &mdash; Termination, Confidentiality and the rest stay visible underneath.</p>
+        <div class="drow">
+          <div class="dtxt">
+            <p class="dh">The evidence unfolds in place, never in a drawer</p>
+            <p class="dp">A side panel or a modal would make reading a finding a trip away from the queue, and the queue is the thing the reviewer is working. Expanding in the list means the <b>0 / 13 actioned</b> counter, the next finding and the one after it are all still on screen while a judgement is being made.</p>
+          </div>
+          <div class="dtxt">
+            <p class="dh">The reviewer commits, never the agent</p>
+            <p class="dp">The opened row stops at <b>View redline suggestion</b>. Reading a finding and accepting one are deliberately two different actions &mdash; which is the whole answer to an agent that is right most of the time.</p>
+          </div>
+        </div>
+
+        <p class="blocklab">Three grounds for one decision</p>
+        <p>Behind <b>View redline suggestion</b> the pane splits in two. The analysis stays fixed at the top &mdash; score, why it is flagged, the clause as written, what already reads well. Under it sit three tabs, and each one answers a question the reviewer was going to ask anyway.</p>
+        <div class="drow">
+          <div class="dtxt">
+            <p class="dq">&ldquo;What does our playbook actually say?&rdquo;</p>
+            <p class="dh">Library Clause</p>
+            <p class="dp">The standard and its alternates, with an <b>Out of Range</b> badge when the document matches none of them. This is the thing the score was measured against, so it is the only tab that explains where the number came from.</p>
+          </div>
+          <div class="dshot"><img src="img/sug-library.png" alt="Library Clause tab: a Standard selector, an Out of Range badge, and the clause text" /></div>
+        </div>
+        <div class="drow">
+          <div class="dtxt">
+            <p class="dq">&ldquo;Have we signed something like this before?&rdquo;</p>
+            <p class="dh">Precedents</p>
+            <p class="dp">A clause <b>synthesized from five references</b>, with the considerations that argue against it &mdash; an interest rate that may read as aggressive in some jurisdictions, a missing early-payment discount &mdash; and the five contracts it drew on, each with its counterparty, date and whether it is Activated or Expired. The argument against the suggestion ships with the suggestion.</p>
+          </div>
+          <div class="dshot"><img src="img/sug-precedents.png" alt="Precedents tab: a synthesized clause, considerations against it, and five references" /></div>
+        </div>
+        <div class="drow">
+          <div class="dtxt">
+            <p class="dq">&ldquo;So what should the text become?&rdquo;</p>
+            <p class="dh">Redline</p>
+            <p class="dp">The agent&rsquo;s draft as a tracked change &mdash; deletions struck through, insertions underlined &mdash; so the reviewer reads <b>the edit</b> rather than a finished paragraph that has quietly replaced theirs.</p>
+          </div>
+          <div class="dshot"><img src="img/sug-redline.png" alt="Redline tab: the agent's rewrite as tracked changes" /></div>
+        </div>
+        <p>On screen Redline is the first tab and the default, which is the right choice for the reviewer who already trusts the standard. Set out in this order instead, it says why three sources exist at all: the proposal is only judgeable once you know what it was measured against and what has been accepted before. <b>Mark Reviewed</b> and <b>Apply</b> sit under every one of them.</p>
+
+        <p class="blocklab">Switching the standard mid-review</p>
+        <p>Choosing a playbook up front only helps if the choice can be corrected. A reviewer realises mid-review that a SaaS subscription is being judged against a services standard, and the fix cannot be to start again.</p>
+        <div class="drow">
+          <div class="dtxt">
+            <p class="dh">Coverage, measured against the contract in hand</p>
+            <p class="dp">The list is a table &mdash; Playbook, Rules, Covers &mdash; and the detail opens <b>between the rows rather than over them</b>, so the comparison survives the expansion. Switching re-runs the review, and the changes already applied stay in the document.</p>
+          </div>
+          <div class="dshot tall"><img src="img/switch.png" alt="Switch playbook: coverage measured against this contract" /></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<section>
+  <div class="wrap">
+    <div class="sec-card">
+      <div class="sec-head"><h2 id="cost">Where the cost belonged</h2></div>
+      <div class="sec-body">
+
+        <p class="thesis">Three times an estimate came back expensive, and three times the cheaper build saved engineering effort by <b>moving the work onto a lawyer</b>.</p>
+
+        <table class="costtb">
+          <thead><tr><th>The decision</th><th>The cheaper build</th><th>Who would have absorbed it</th><th>Where it landed</th></tr></thead>
+          <tbody>
+            <tr>
+              <td class="k">Conditions in counsel&rsquo;s own words</td>
+              <td>A structured rule builder &mdash; dropdowns, operators, numeric thresholds. Deterministic, testable, far less work.</td>
+              <td class="who">Counsel, translating legal judgement into a form&rsquo;s vocabulary. <em>Uncapped</em> is not a number, and a reviewer would get an expression where a sentence should be.</td>
+              <td class="land">Shipped as designed.</td>
+            </tr>
+            <tr>
+              <td class="k">Alternates, matched</td>
+              <td>List the standard and its five alternates, no matching, no Out of Range.</td>
+              <td class="who">The reviewer, reading six clauses and working out which one her text is closest to &mdash; at the moment the product is supposed to be narrowing her to one decision.</td>
+              <td class="land">Deferred on the estimate, built later.</td>
+            </tr>
+            <tr>
+              <td class="k">A referenced clause that shows when it is out of date</td>
+              <td>No indicator. Check the library by hand, or re-run the rules and compare.</td>
+              <td class="who">Counsel, doing clerical work to detect a change the system already knows about &mdash; and only ever by accident, because nobody re-runs rules speculatively.</td>
+              <td class="land open">Still in the prototype. Not won yet.</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <p class="blocklab">The one still being argued</p>
+        <div class="argblock">
+          <p class="argl">What it does</p>
+          <p class="argp">A rule holds a <b>reference</b> to a library clause, not a copy of it &mdash; the text populates from the library and the values fill in. The playbook then shows that reference as out of date when the library clause has moved on underneath it.</p>
+
+          <p class="argl">What was proposed instead</p>
+          <p class="argp">Nothing in the interface. If counsel wanted to know whether the standard they published still said what they approved, they could open the library and check, or re-run the rules and compare the output.</p>
+
+          <p class="argl">Why that fails</p>
+          <p class="argp">References are the decision everything else rests on: write a rule once, carry it in many playbooks, change it in one place. The cost of that convenience is that a published standard can move without the person who published it knowing &mdash; and every result traced back to it is then judged against something nobody signed off.</p>
+          <p class="argp" style="margin-top:12px">Manual checking does not solve that, because it <b>fails silently</b>. Nobody opens the library speculatively and nobody re-runs a review to see whether anything changed. Counsel would find out by accident, if at all. Freezing a copy at authoring time would be safe and would kill the reference model outright, which is worse. Surfacing the drift is the only option that keeps both the convenience and the control.</p>
+
+          <p class="argland">It needs the library to version clauses and the playbook to remember which version it was authored against &mdash; real engineering for something that surfaces as a small indicator. It is in the prototype and not in the product. I still think it is right.</p>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<section>
+  <div class="wrap">
+    <div class="sec-card">
+      <div class="sec-head"><h2 id="kpi"><span class="num">KPI:</span> How we would know it worked</h2></div>
+      <div class="sec-body">
+
+        <p class="thesis">Retention is the top metric. <b>Redline AI cannot report it</b> &mdash; it is measured at product level. What this feature can move is three drivers underneath it.</p>
+
+        <p class="blocklab">The metric tree</p>
+        <div class="mtop">
+          <p class="mtopl">Above this feature</p>
+          <p class="mtoph">Retention</p>
+          <p>Measured at <strong>product level, not feature level</strong>. Redline AI contributes to it and never reports it. Nothing in this section produces a retention number.</p>
+        </div>
+        <div class="mstem"></div>
+        <p class="mband">What this feature can move</p>
+        <div class="mdrv">
+          <div class="mdv"><p class="mdvh">Adoption</p><p class="mdvp">Per account: the same user <b>completes</b> a first run, then comes back and completes a second. Two completions, two separate visits.</p></div>
+          <div class="mdv"><p class="mdvh">Engagement</p><p class="mdvp">Per account: <b>how many users</b> repeat the activity, read <b>monthly against quarterly</b>. Breadth across the account, not depth in a session.</p></div>
+          <div class="mdv"><p class="mdvh">Conversion</p><p class="mdvp">Whether the reviewer <b>achieves their day-to-day goal</b>: a contract taken from open to sent, with every high-risk deviation resolved.</p></div>
+        </div>
+        <div class="maside">
+          <p><strong>uSat sits beside the tree, not inside it.</strong> It is not a fourth driver but the diagnostic: when a driver moves, uSat says whether it moved because the thing got useful or because someone was told to use it. Engagement up with uSat flat is a warning, not a win.</p>
+        </div>
+
+        <p class="blocklab">Conversion, as a SMART objective</p>
+        <div class="smartbox">
+          <h4>The reviewer achieves the goal they already had</h4>
+          <p class="srp">Not a step in a funnel &mdash; the job done. Get this contract reviewed against the standard and out the door.</p>
+          <div class="sgrid">
+            <div class="srow"><span class="sltr">S</span><div><p class="srh">Specific</p><p class="srp">A reviewer takes a contract from <b>opened</b> to <b>sent onward</b> with every high-risk deviation resolved &mdash; applied, edited and applied, or dismissed after reading the playbook position.</p></div></div>
+            <div class="srow"><span class="sltr">M</span><div><p class="srh">Measurable</p><p class="srp"><code>document_sent_onward</code> &divide; <code>contract_opened</code>, counting only those where <code>high_risk_actioned</code> equals <code>high_risk_total</code>. Secondary: median time from opened to sent.</p></div></div>
+            <div class="srow"><span class="sltr">A</span><div><p class="srh">Achievable</p><p class="srp"><span class="gap">baseline needed</span>Set the target as a lift off the manual-review baseline, not an absolute. Without that number this letter is unfilled and the objective is not yet SMART.</p></div></div>
+            <div class="srow"><span class="sltr">R</span><div><p class="srh">Relevant</p><p class="srp">It is the reviewer&rsquo;s own goal, not a product metric imposed on them &mdash; which is why it predicts the return visit that adoption counts. It is also <b>the only driver design fully controls</b>.</p></div></div>
+            <div class="srow"><span class="sltr">T</span><div><p class="srh">Time-bound</p><p class="srp">Measured monthly from launch; target hit by the end of <span class="gap">quarter</span>. Monthly is the right cadence because it is the one driver that can move inside a single release.</p></div></div>
+          </div>
+        </div>
+
+        <p class="blocklab">The other three, as formulas</p>
+        <div class="fxb">
+          <p class="fxbh">Adoption</p>
+          <p class="fxcode">users with 2+ run_completed in distinct sessions<br />&nbsp;&nbsp;grouped by account_id</p>
+          <p class="fxbp">Report two ways: <b>adopted users per account</b>, and <b>share of accounts with at least one</b>. Track <b>time-to-second-run</b> beside it &mdash; it is the leading indicator, and the thing design can shorten.</p>
+        </div>
+        <div class="fxb">
+          <p class="fxbh">Engagement</p>
+          <p class="fxcode">distinct users per account with run_completed in month M<br />&nbsp;&nbsp;set against the same count across quarter Q</p>
+          <p class="fxbp">Monthly far below quarterly means <b>a few people using it occasionally</b>, not a team habit. That gap is the number to watch, not either figure alone.</p>
+        </div>
+        <div class="fxb">
+          <p class="fxbh">uSat</p>
+          <p class="fxcode">mean usat_submitted.score, split by<br />&nbsp;&nbsp;runs with suggestion_applied vs runs without</p>
+          <p class="fxbp">The split is the point. One number tells you nothing; the gap between people who applied something and people who did not tells you whether the suggestions are the reason.</p>
+        </div>
+        <div class="fxb quiet">
+          <p class="fxbh">Retention</p>
+          <p class="fxbp">Not computed here. These events feed the product-level measure.</p>
+        </div>
+
+        <p class="blocklab">The workflow, instrumented</p>
+        <p>Every event carries the envelope below <strong>plus</strong> its own properties. Highlighted steps are the spine &mdash; the events that carry a driver. Properties in violet are the ones a metric actually reads; the rest are for diagnosis.</p>
+        <div class="envbox">
+          <p><strong>The envelope &mdash; on every event, no exceptions.</strong> Thick borders are the four that cannot be missing. None of these can be backfilled.</p>
+          <div class="envrow"><span class="etag must">account_id</span><span class="etag must">user_id</span><span class="etag must">session_id</span><span class="etag must">timestamp</span><span class="etag">role</span><span class="etag">surface</span><span class="etag">contract_type</span><span class="etag">app_version</span><span class="etag">event_version</span><span class="etag">is_internal</span></div>
+          <p class="fxbp"><code>account_id</code> counts distinct users per account for engagement. <code>user_id</code> identifies the same user for adoption. <code>session_id</code> is what separates a second <em>visit</em> from a second run in one sitting &mdash; drop it and the adoption definition is uncountable. <code>role</code> keeps counsel and reviewers apart; they are two populations with different goals. <code>is_internal</code> excludes our own testing, which otherwise poisons every early number.</p>
+        </div>
+        <div class="mlanes">
+      <div class="mlane"><p class="mlaneh">Authoring &middot; Solutions Setup</p>
+        <div class="mlanebox">
+          <div class="mst"><p class="msth">Open the clause library</p><span class="mev">clause_library_opened</span><div class="mprops"><span class="mpr">entry_point</span><span class="mpr">clauses_visible</span><span class="mpr">filter_applied</span></div></div>
+          <div class="mst"><p class="msth">Start a rule</p><span class="mev">rule_create_started</span><div class="mprops"><span class="mpr key">scope</span><span class="mpr">origin</span><span class="mpr">contract_type</span></div></div>
+          <div class="mst"><p class="msth">Attach a document</p><span class="mev">document_attached</span><div class="mprops"><span class="mpr">filetype</span><span class="mpr">size_kb</span><span class="mpr key">extraction_status</span><span class="mpr">extraction_ms</span><span class="mpr">char_count</span></div></div>
+          <div class="mst"><p class="msth">Reference a library clause</p><span class="mev">clause_referenced</span><div class="mprops"><span class="mpr key">clause_id</span><span class="mpr key">clause_version</span><span class="mpr">alternates_count</span><span class="mpr">has_out_of_range</span></div></div>
+          <div class="mst"><p class="msth">Mark smart fields</p><span class="mev">smart_field_added</span><div class="mprops"><span class="mpr">field_index</span><span class="mpr key">source</span><span class="mpr">value_count</span></div></div>
+          <div class="mst"><p class="msth">Write risk conditions</p><span class="mev">risk_condition_written</span><div class="mprops"><span class="mpr key">level</span><span class="mpr">char_count</span><span class="mpr key">authored_by</span></div></div>
+          <div class="mst"><p class="msth">Run Risk AI</p><span class="mev">risk_ai_run</span><div class="mprops"><span class="mpr">conditions_returned</span><span class="mpr key">accepted_count</span><span class="mpr">duration_ms</span></div></div>
+          <div class="mst"><p class="msth">Publish the rule</p><span class="mev">rule_published</span><div class="mprops"><span class="mpr key">rule_id</span><span class="mpr">scope</span><span class="mpr">conditions_count</span><span class="mpr">smart_field_count</span><span class="mpr">is_edit</span></div></div>
+          <div class="mst"><p class="msth">Add it to a playbook</p><span class="mev">rule_added_to_playbook</span><div class="mprops"><span class="mpr">rule_id</span><span class="mpr">playbook_id</span><span class="mpr key">reused</span><span class="mpr">reuse_count</span></div></div>
+          <div class="mst spine"><p class="msth">Publish the playbook</p><span class="mev">playbook_published</span><div class="mprops"><span class="mpr key">playbook_id</span><span class="mpr">rules_count</span><span class="mpr">clause_rules</span><span class="mpr">document_rules</span><span class="mpr">scope_conditions</span><span class="mpr key">version</span></div></div>
+          <div class="mst"><p class="msth">Maintain it</p><span class="mev">rule_edited</span><div class="mprops"><span class="mpr">rule_id</span><span class="mpr key">affects_n_playbooks</span><span class="mpr">fields_changed</span></div></div>
+          <div class="mst"><p class="msth">A reference goes stale</p><span class="mev">stale_reference_surfaced</span><div class="mprops"><span class="mpr">rule_id</span><span class="mpr">clause_id</span><span class="mpr key">authored_version</span><span class="mpr key">current_version</span><span class="mpr">days_stale</span></div></div>
+          <div class="mst"><p class="msth">Resolve the stale reference</p><span class="mev">stale_reference_resolved</span><div class="mprops"><span class="mpr key">resolution</span><span class="mpr">days_to_resolve</span></div></div>
+        </div>
+      </div>
+      <div class="mlane"><p class="mlaneh">Review &middot; X-Author</p>
+        <div class="mlanebox">
+          <div class="mst spine"><p class="msth">Open the contract</p><span class="mev">contract_opened</span><div class="mprops"><span class="mpr key">contract_id</span><span class="mpr">contract_type</span><span class="mpr">clause_count</span><span class="mpr">source</span></div></div>
+          <div class="mst"><p class="msth">Confirm the playbook</p><span class="mev">playbook_selected</span><div class="mprops"><span class="mpr">playbook_id</span><span class="mpr key">playbook_version</span><span class="mpr key">auto</span><span class="mpr">matched_suggestion</span><span class="mpr">coverage_pct</span></div></div>
+          <div class="mst"><p class="msth">Run the redline</p><span class="mev">run_started</span><div class="mprops"><span class="mpr key">run_id</span><span class="mpr">playbook_id</span><span class="mpr">clause_count</span><span class="mpr key">coverage_pct</span></div></div>
+          <div class="mst"><p class="msth">Results arrive</p><span class="mev">run_finished</span><div class="mprops"><span class="mpr">run_id</span><span class="mpr">duration_ms</span><span class="mpr">findings_count</span><span class="mpr key">by_severity</span><span class="mpr">by_kind</span></div></div>
+          <div class="mst"><p class="msth">Open a finding</p><span class="mev">finding_opened</span><div class="mprops"><span class="mpr key">finding_id</span><span class="mpr">kind</span><span class="mpr key">severity</span><span class="mpr">score</span><span class="mpr">position_in_list</span><span class="mpr">ms_since_results</span></div></div>
+          <div class="mst"><p class="msth">Read a suggestion tab</p><span class="mev">tab_viewed</span><div class="mprops"><span class="mpr">finding_id</span><span class="mpr key">tab</span><span class="mpr key">dwell_ms</span><span class="mpr">is_first_view</span></div></div>
+          <div class="mst"><p class="msth">Open a precedent reference</p><span class="mev">precedent_reference_opened</span><div class="mprops"><span class="mpr">finding_id</span><span class="mpr">reference_id</span><span class="mpr key">status</span><span class="mpr">age_months</span></div></div>
+          <div class="mst spine"><p class="msth">Act on it</p><span class="mev">suggestion_applied</span><div class="mprops"><span class="mpr">finding_id</span><span class="mpr key">tab_source</span><span class="mpr key">edited_first</span><span class="mpr">edit_char_delta</span><span class="mpr">ms_to_apply</span></div></div>
+          <div class="mst"><p class="msth">Ask for another draft</p><span class="mev">suggestion_regenerated</span><div class="mprops"><span class="mpr">finding_id</span><span class="mpr key">attempt_number</span></div></div>
+          <div class="mst"><p class="msth">Dismiss it</p><span class="mev">finding_ignored</span><div class="mprops"><span class="mpr">finding_id</span><span class="mpr">kind</span><span class="mpr key">severity</span><span class="mpr key">reason_code</span></div></div>
+          <div class="mst"><p class="msth">Mark it reviewed</p><span class="mev">finding_marked_reviewed</span><div class="mprops"><span class="mpr">finding_id</span><span class="mpr key">applied</span><span class="mpr">severity</span></div></div>
+          <div class="mst"><p class="msth">Switch the standard</p><span class="mev">playbook_switched</span><div class="mprops"><span class="mpr">run_id</span><span class="mpr">from_playbook</span><span class="mpr">to_playbook</span><span class="mpr key">applied_kept</span><span class="mpr">coverage_delta</span></div></div>
+          <div class="mst spine"><p class="msth">Finish the review</p><span class="mev">run_completed</span><div class="mprops"><span class="mpr">run_id</span><span class="mpr key">actioned</span><span class="mpr key">total</span><span class="mpr key">high_risk_actioned</span><span class="mpr key">high_risk_total</span><span class="mpr">duration_ms</span></div></div>
+          <div class="mst spine"><p class="msth">Send the contract on</p><span class="mev">document_sent_onward</span><div class="mprops"><span class="mpr">contract_id</span><span class="mpr key">runs_before_send</span><span class="mpr key">high_risk_actioned</span><span class="mpr key">high_risk_total</span><span class="mpr key">total_elapsed_ms</span><span class="mpr">destination</span></div></div>
+          <div class="mst spine"><p class="msth">Rate it</p><span class="mev">usat_submitted</span><div class="mprops"><span class="mpr">run_id</span><span class="mpr key">score</span><span class="mpr">comment_given</span></div></div>
+        </div>
+      </div>
+        </div>
+
+        <p class="blocklab">The event spec</p>
+        <table class="evtb">
+          <thead><tr><th>Event</th><th>Properties</th><th>Feeds</th></tr></thead>
+          <tbody>
+            <tr class="spine"><td class="ev"><code>playbook_published</code></td><td><code>rules_count, contract_type, version</code></td><td>Leading indicator, counsel side</td></tr>
+            <tr class="spine"><td class="ev"><code>contract_opened</code></td><td><code>contract_id, contract_type, clause_count</code></td><td><b>Conversion</b> (denominator)</td></tr>
+            <tr><td class="ev"><code>run_started</code></td><td><code>run_id, playbook_id, coverage_pct</code></td><td>Diagnostic</td></tr>
+            <tr><td class="ev"><code>run_finished</code></td><td><code>duration_ms, findings_count, by_severity</code></td><td>Diagnostic</td></tr>
+            <tr><td class="ev"><code>finding_opened</code></td><td><code>kind, severity, score, position_in_list</code></td><td>Diagnostic</td></tr>
+            <tr><td class="ev"><code>tab_viewed</code></td><td><code>tab, dwell_ms, is_first_view</code></td><td>Diagnostic</td></tr>
+            <tr><td class="ev"><code>suggestion_applied</code></td><td><code>tab_source, edited_first, ms_to_apply</code></td><td>Diagnostic, uSat</td></tr>
+            <tr><td class="ev"><code>finding_ignored</code></td><td><code>severity, reason_code</code></td><td>Diagnostic</td></tr>
+            <tr><td class="ev"><code>playbook_switched</code></td><td><code>from, to, applied_kept, coverage_delta</code></td><td>Diagnostic</td></tr>
+            <tr class="spine"><td class="ev"><code>run_completed</code></td><td><code>actioned, total, high_risk_actioned, high_risk_total</code></td><td><b>Adoption, Engagement</b></td></tr>
+            <tr class="spine"><td class="ev"><code>document_sent_onward</code></td><td><code>runs_before_send, high_risk_actioned, high_risk_total</code></td><td><b>Conversion</b> (numerator)</td></tr>
+            <tr class="spine"><td class="ev"><code>usat_submitted</code></td><td><code>score, comment_given</code></td><td><b>uSat</b></td></tr>
+          </tbody>
+        </table>
+        <p class="cap">Three properties doing unusual work: <code>edited_first</code> separates a useful-but-imperfect agent from one being waved through; <code>dwell_ms</code> is the only way to tell a tab that was read from one clicked past; <code>runs_before_send</code> catches the contract that needed three passes, which no completion rate will show.</p>
+
+        <p class="blocklab">Measuring before launch</p>
+        <p><strong>Adoption and engagement cannot be measured on a prototype.</strong> Both need repeat visits across an account over months. What a mock can do is find what would <em>stop</em> them &mdash; every obstacle removed before launch is a driver that moves faster after it.</p>
+        <div class="act"><p class="acth">1 &middot; Cold start to &ldquo;I would send this&rdquo;<span class="acttag">conversion</span></p><p class="actp">&ldquo;Here is a contract. Review it and tell me when you would send it on.&rdquo; Nothing about how. The goal state is the measure, not the run &mdash; so watch for <b>every high-risk deviation resolved</b>, and note <b>where they stop if they stop</b>. The stop point is worth more than the completion rate.</p></div>
+        <div class="act"><p class="acth">2 &middot; Silent observation of the results pane<span class="acttag">conversion</span></p><p class="actp">Count findings opened before they form a view, and whether Precedents and Library Clause are ever opened unprompted. A tab nobody discovers is a tab that does not exist.</p></div>
+        <div class="act"><p class="acth">3 &middot; Comprehension check<span class="acttag">uSat</span></p><p class="actp">&ldquo;What is this score measuring?&rdquo; Tests the premise the product rests on &mdash; that a result is trusted only if the standard behind it can be read. A wrong answer is a finding, not a mis-click.</p></div>
+        <div class="act"><p class="acth">4 &middot; Objection surfacing<span class="acttag">adoption obstacle</span></p><p class="actp">&ldquo;What would stop you doing this on your <b>next</b> contract?&rdquo; This does not measure adoption. It finds the reasons a second visit would not happen &mdash; the most useful thing a mock can offer against a two-visit definition.</p></div>
+        <div class="act"><p class="acth">5 &middot; Two-session study, days apart<span class="acttag">weak adoption read</span></p><p class="actp">The only pre-launch approximation of a real return. Bring them back with a second contract and no reminder of how it works. Still weaker than one week of live data.</p></div>
+        <div class="dont"><b>Two things not to do.</b> Never ask &ldquo;would you use this?&rdquo; &mdash; almost everyone says yes to a designer showing them something. And never report activities 1 to 4 as an adoption or engagement figure: they are obstacle-finding, and calling them anything else makes the whole plan untrustworthy.</div>
+
+        <p class="blocklab">Attributing retention</p>
+        <p>Retention is a product number. The job here is making it possible to say <strong>whether this feature moved it</strong> &mdash; otherwise Redline AI rides along with whatever the product does and nobody can tell.</p>
+        <div class="an3">
+          <div class="an"><p class="ann">Analysis 1</p><p class="anh">Cohort delta</p><p class="anp">Accounts with adopted users against comparable accounts without, on product retention at month 3 and month 6. The headline. Needs a <b>defensible denominator</b> &mdash; accounts with eligible contracts and the feature available &mdash; or the comparison is worthless.</p></div>
+          <div class="an"><p class="ann">Analysis 2</p><p class="anh">Habit threshold</p><p class="anp">The number of completed runs in the first 30 days above which product retention jumps. This is the one that turns retention into something <b>design can act on</b>: if the threshold is three, the first three runs matter more than everything after them.</p></div>
+          <div class="an"><p class="ann">Analysis 3</p><p class="anh">Churn leading indicators</p><p class="anp">A watchlist, not a dashboard: repeated <code>run_started</code> with no completion, a rising share of <code>finding_ignored</code>, coverage low while the playbook is never switched, stale references accumulating, uSat drifting down.</p></div>
+        </div>
+        <div class="dont"><b>What breaks attribution &mdash; cheap to prevent, impossible to fix later.</b> Every event needs <code>account_id</code> and <code>user_id</code> from day one; one without the other kills both adoption and engagement. There has to be a recorded eligible population or there is no denominator for analysis 1. And <b>absence has to be logged too</b> &mdash; an account with the feature available and zero runs is a data point, not a gap in the data.</div>
+        <div class="maside">
+          <p><strong>Order of work.</strong> The completed-run definition gets settled first, because it gates three of the four measures. The event spec goes to engineering. The pre-launch activities run now, on the prototype. The formulas start returning answers one month after launch, and <strong>analysis 1 cannot report before month 3</strong> &mdash; so there is no retention claim available this quarter, and saying so now is better than being asked for one in six weeks.</p>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+
+
+<section>
+  <div class="wrap">
+    <div class="sec-card">
+      <div class="sec-head"><h2 id="usability">Usability testing</h2></div>
+      <div class="sec-body">
+
+        <p class="thesis">Seven participants, both prototypes. <b>The authoring side produced the only corrective finding</b> &mdash; and it is the one that matters.</p>
+
+        <p class="blocklab">Who we tested with</p>
+        <div class="whogrid">
+          <div class="whoc"><p class="whon">3</p><p class="whol">Legal counsel</p><p class="whod">The people who would actually author rules and publish playbooks.</p></div>
+          <div class="whoc"><p class="whon">2</p><p class="whol">Contract managers</p><p class="whod">Internal to Conga. Closest to the reviewing job of anyone in the study.</p></div>
+          <div class="whoc"><p class="whon">2</p><p class="whol">Customer CSMs</p><p class="whod">From customer accounts. Useful on comprehension, not a substitute for a reviewer.</p></div>
+        </div>
+
+        <p class="blocklab">What came back</p>
+
+        <div class="act">
+          <p class="acth">1 &middot; Authoring is the hard part, and its richness is the reason<span class="acttag">corrective</span></p>
+          <p class="actp">Legal counsel said rule drafting should be easier &mdash; and in the same breath said they liked how much the product lets them express. Those two pull against each other, and <b>the tension is the finding</b>. Every expressive thing in the rule form is also a thing to fill in: the scope toggle, the referenced clause, the smart fields and their permitted values, four levels of conditions written in plain language. None of it is decoration, and all of it is work.</p>
+          <p class="actp" style="margin-top:12px">This is the right problem to have surfaced, because it is the one the rest of the design assumes away. The case study argues that conditions must be written in counsel&rsquo;s own words rather than picked from dropdowns, and that a rule must reference the library rather than copy it. Both of those decisions buy explainability by <b>spending counsel&rsquo;s time</b>. Testing says the bill is real.</p>
+        </div>
+
+        <div class="act">
+          <p class="acth">2 &middot; The review side held up<span class="acttag">confirming</span></p>
+          <p class="actp">Working the findings list and opening a deviation gave nobody trouble. The in-place expand and the one-decision-per-row structure did what they were built to do.</p>
+          <p class="actp" style="margin-top:12px"><b>Read this one with the sample in mind.</b> The people closest to the reviewing job were the two contract managers. A CSM finding the review easy is not the same as a lawyer finding it easy &mdash; the lawyer is the one who has to defend the judgement afterwards, and that pressure is what the design is really built against. The finding is encouraging; it is not yet evidence.</p>
+        </div>
+
+        <div class="act">
+          <p class="acth">3 &middot; The suggestions were readable<span class="acttag">confirming</span></p>
+          <p class="actp">Participants understood what the agent was proposing and could act on it without it being explained to them. That is the premise the whole product rests on &mdash; a result is only trusted if the standard behind it can be read &mdash; so it is the single most important thing to have held.</p>
+        </div>
+
+        <p class="blocklab">What this tells us, and what it does not</p>
+        <div class="maside">
+          <p>Three of seven were the authoring user, so finding 1 is the best-supported thing here &mdash; and it is also the only one that asks for a change. Findings 2 and 3 rest partly on a proxy population and should be treated as encouraging rather than settled.</p>
+          <p style="margin-bottom:0"><strong>A study that produces almost no surprises is itself a finding.</strong> It usually means the tasks were too guided or the sample too friendly, and the honest reading here is that this round validated comprehension rather than stress-testing judgement. The next round needs reviewers doing their own contracts, unprompted, with something at stake.</p>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<section>
+  <div class="wrap">
+    <div class="sec-card">
+      <div class="sec-head"><h2 id="next">Next actions</h2></div>
+      <div class="sec-body">
+
+        <p class="thesis">Testing pointed at one problem worth solving next: <b>counsel want the richness and want less of the typing.</b> Those are only compatible if the system drafts and the person verifies.</p>
+
+        <p class="blocklab">Autofill the rule, counsel verifies <span class="state open">yet to explore</span></p>
+
+        <p>The obvious move is to generate a draft rule from the clause it is written against &mdash; conditions, risk levels, smart fields proposed rather than typed &mdash; and have counsel check it rather than author it from nothing. Half of that machinery already exists: Risk AI reads written conditions today, and the clause library already holds the standard and its alternates. Pointing it the other way is not the hard part.</p>
+
+        <p><strong>Verification is the hard part.</strong> If counsel has to read a generated rule as carefully as they would have written it, nothing has been saved &mdash; the work has just moved from typing to checking, and checking is the less satisfying half. So the design problem is not <em>can we generate a rule</em>. It is <em>what makes checking cheaper than writing</em>.</p>
+
+        <div class="maside">
+          <p><strong>The review side already answered a version of this.</strong> It never swaps a paragraph silently: it shows the edit as a tracked change, so a reviewer reads <em>what changed</em> rather than a finished block of text. The authoring side could borrow the same move &mdash; show a generated condition against the clause text it was derived from, so counsel verifies the derivation rather than re-reading the output.</p>
+        </div>
+
+        <div class="dont">
+          <b>And one reason this is harder than it looks.</b> On the review side a wrong suggestion meets a reviewer, on one contract, who can refuse it. On the authoring side a wrong rule meets a playbook, and the playbook applies it to every contract that comes after &mdash; silently, and at scale. <b>The verification bar is higher here, not lower.</b> A generated rule that is ninety per cent right is more dangerous than no rule at all, which is exactly why this is still unexplored rather than half-built.
+        </div>
+
+        <p class="blocklab">Already designed, not yet built <span class="state built">argued, not won</span></p>
+        <p>The out-of-date indicator on a referenced clause is in the prototype and not in the product. The case for it is set out above; the cost is versioned clauses in the library and a playbook that remembers which version it was authored against. It is the open argument, not an open question.</p>
+
+        <p class="blocklab">Settle before instrumenting <span class="state todo">blocking</span></p>
+        <p>What counts as a completed run &mdash; every finding actioned, or the reviewer closing the panel and moving on. It gates adoption and engagement both, so the measurement plan cannot start returning numbers until it is answered. It is a product decision, not an analytics one.</p>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<section>
+  <div class="wrap">
+    <div class="sec-card">
+      <div class="sec-head"><h2 id="named">Decisions worth naming</h2></div>
+      <div class="sec-body">
+        <table>
+          <thead><tr><th>Decision</th><th>Instead of</th><th>Why</th></tr></thead>
+          <tbody>
+            <tr><td>Document rules get their own three sections</td><td>The clause layout, redline pane and all</td><td>A document rule has no clause to diff</td></tr>
+            <tr><td>Missing clauses show an insert card</td><td>A diff with nothing on the left</td><td>Nothing to compare means nothing to strike through</td></tr>
+            <tr><td>Detail opens between the rows</td><td>A popover over the list</td><td>A panel that covers the rows hides the comparison it supports</td></tr>
+            <tr><td>Coverage measured against the document</td><td>Against the playbook in use</td><td>The reviewer is choosing cover for one document</td></tr>
+            <tr><td>Risk colour never borrowed by the brand</td><td>Match badges in brand violet</td><td>If violet can mean good, it cannot also mean accent</td></tr>
+          </tbody>
+        </table>
+        <p>Two of those were corrections, not choices. The popover became an inline expansion only after watching it cover the rows it was explaining, and the switch comparison was rebuilt once it was clear the reviewer's question was about the document. Both were cheaper to find in a prototype than in a build.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+</div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Soumya Ranjan Harichandan · Redline AI, Conga CLM · 2026</p>
+    <p class="proto"><a href="authoring-prototype.html">Authoring prototype</a> · <a href="review-prototype.html">Review prototype</a> · <a href="https://claude.ai/artifact/5uJ2uAFKZyotgNUwX9Rd7Q">Wireframe boards</a></p>
+  </div>
+</footer>
+
+<div class="tpl" id="flow-clause-rule">
+  <div class="flow-body">
+    <svg viewBox="0 0 720 510" role="img" aria-label="Writing a clause rule, from picking the clause to the result explaining itself" font-size="13">
+      <defs><marker id="cr-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#C3C7CF"/></marker>
+      <marker id="cr-arrow-v" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8B21F1"/></marker></defs>
+      <text x="24" y="30" font-size="14.5" font-weight="650" fill="#16181D">Written once, and it has to answer for itself later</text>
+      <g fill="none" stroke="#C3C7CF" stroke-width="1.25">
+        <path d="M300 92V110" marker-end="url(#cr-arrow)"/>
+        <path d="M300 162V180" marker-end="url(#cr-arrow)"/>
+        <path d="M300 232V250" marker-end="url(#cr-arrow)"/>
+        <path d="M300 302V320" marker-end="url(#cr-arrow)"/>
+        <path d="M300 372V390" marker-end="url(#cr-arrow)"/>
+      </g>
+      <path d="M576 419H648V69H576" fill="none" stroke="#8B21F1" stroke-width="1.25" stroke-dasharray="5 4" marker-end="url(#cr-arrow-v)"/>
+      <text x="704" y="20" font-size="11" fill="#7A1AD6" text-anchor="end">clause changes in the library →</text>
+      <text x="704" y="36" font-size="11" fill="#7A1AD6" text-anchor="end">rule marked outdated wherever it is used</text>
+
+      <rect x="24" y="46" width="552" height="46" rx="8" fill="none" stroke="#C3C7CF" stroke-width="1.25"/>
+      <text x="40" y="66" font-weight="600" fill="#16181D">1 · Pick the clause</text>
+      <text x="40" y="84" font-size="11.5" fill="#33363D">The standard text is generated from the clause library, never typed into the rule</text>
+
+      <rect x="24" y="116" width="552" height="46" rx="8" fill="none" stroke="#C3C7CF" stroke-width="1.25"/>
+      <text x="40" y="136" font-weight="600" fill="#16181D">2 · Set the smart fields</text>
+      <text x="40" y="154" font-size="11.5" fill="#33363D">The values counsel allow — cap in months, notice period — editable in one place</text>
+
+      <rect x="24" y="186" width="552" height="46" rx="8" fill="none" stroke="#C3C7CF" stroke-width="1.25"/>
+      <text x="40" y="206" font-weight="600" fill="#16181D">3 · Set the semantic match range</text>
+      <text x="40" y="224" font-size="11.5" fill="#33363D">How close the contract's wording must be to count as this clause at all</text>
+
+      <rect x="24" y="256" width="552" height="46" rx="8" fill="#8B21F1" fill-opacity="0.1" stroke="#8B21F1" stroke-width="2"/>
+      <text x="40" y="276" font-weight="600" fill="#16181D">4 · Write the evaluation criteria</text>
+      <text x="40" y="294" font-size="11.5" fill="#33363D">Favourable, high, medium, low — each with conditions. Run Risk AI drafts, counsel edits</text>
+
+      <rect x="24" y="326" width="552" height="46" rx="8" fill="none" stroke="#C3C7CF" stroke-width="1.25"/>
+      <text x="40" y="346" font-weight="600" fill="#16181D">5 · Save to the rules library</text>
+      <text x="40" y="364" font-size="11.5" fill="#33363D">One rule, carried by any playbook that needs it — written once, not per playbook</text>
+
+      <rect x="24" y="396" width="552" height="46" rx="8" fill="none" stroke="#C3C7CF" stroke-width="1.25"/>
+      <text x="40" y="416" font-weight="600" fill="#16181D">6 · In review, it explains itself</text>
+      <text x="40" y="434" font-size="11.5" fill="#33363D">The severity a reviewer sees points back to the condition written in step 4</text>
+
+      <text x="24" y="474" font-size="11.5" fill="#6B7280">Step 4 is the one that decides whether a result can be trusted: every risk level a reviewer sees</text>
+      <text x="24" y="492" font-size="11.5" fill="#6B7280">was defined here, by the person accountable for it.</text>
+    </svg>
+  </div>
+</div>
+
+<div class="tpl" id="flow-document-rule">
+  <div class="flow-body">
+    <svg viewBox="0 0 720 510" role="img" aria-label="Writing a document rule, from scope to analysis and suggestions in review" font-size="13">
+      <defs><marker id="dr-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#C3C7CF"/></marker>
+      <marker id="dr-arrow-v" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8B21F1"/></marker></defs>
+      <text x="24" y="30" font-size="14.5" font-weight="650" fill="#16181D">One toggle, one field — the rest is a clause rule</text>
+      <text x="704" y="20" font-size="11" fill="#7A1AD6" text-anchor="end">regulation is reissued →</text>
+      <text x="704" y="36" font-size="11" fill="#7A1AD6" text-anchor="end">re-attach it once, every playbook carrying it follows</text>
+      <g fill="none" stroke="#C3C7CF" stroke-width="1.25">
+        <path d="M300 92V110" marker-end="url(#dr-arrow)"/>
+        <path d="M300 162V180" marker-end="url(#dr-arrow)"/>
+        <path d="M300 232V250" marker-end="url(#dr-arrow)"/>
+        <path d="M300 302V320" marker-end="url(#dr-arrow)"/>
+        <path d="M300 372V390" marker-end="url(#dr-arrow)"/>
+      </g>
+      <path d="M576 419H648V69H576" fill="none" stroke="#8B21F1" stroke-width="1.25" stroke-dasharray="5 4" marker-end="url(#dr-arrow-v)"/>
+
+      <rect x="24" y="46" width="552" height="46" rx="8" fill="none" stroke="#C3C7CF" stroke-width="1.25"/>
+      <text x="40" y="66" font-weight="600" fill="#16181D">1 · Set Rule Scope to Document</text>
+      <text x="40" y="84" font-size="11.5" fill="#33363D">The only fork in the form — Standard Clause Text becomes Document Text</text>
+
+      <rect x="24" y="116" width="552" height="46" rx="8" fill="#8B21F1" fill-opacity="0.1" stroke="#8B21F1" stroke-width="2"/>
+      <text x="40" y="136" font-weight="600" fill="#16181D">2 · Attach the document, or paste its text</text>
+      <text x="40" y="154" font-size="11.5" fill="#33363D">The regulation or standard the contract must adhere to — PDF, DOCX or TXT</text>
+
+      <rect x="24" y="186" width="552" height="46" rx="8" fill="none" stroke="#C3C7CF" stroke-width="1.25"/>
+      <text x="40" y="206" font-weight="600" fill="#16181D">3 · Its contents are extracted into the field</text>
+      <text x="40" y="224" font-size="11.5" fill="#33363D">Editable, and the source file stays named beside it so it can be replaced</text>
+
+      <rect x="24" y="256" width="552" height="46" rx="8" fill="none" stroke="#C3C7CF" stroke-width="1.25"/>
+      <text x="40" y="276" font-weight="600" fill="#16181D">4 · Mark smart fields in that text</text>
+      <text x="40" y="294" font-size="11.5" fill="#33363D">Select the matching words, name the field, set the values it may read as</text>
+
+      <rect x="24" y="326" width="552" height="46" rx="8" fill="none" stroke="#C3C7CF" stroke-width="1.25"/>
+      <text x="40" y="346" font-weight="600" fill="#16181D">5 · Evaluation criteria</text>
+      <text x="40" y="364" font-size="11.5" fill="#33363D">Favourable and high-risk conditions, exactly as a clause rule sets them</text>
+
+      <rect x="24" y="396" width="552" height="46" rx="8" fill="none" stroke="#C3C7CF" stroke-width="1.25"/>
+      <text x="40" y="416" font-weight="600" fill="#16181D">6 · Create — it joins the rules library</text>
+      <text x="40" y="434" font-size="11.5" fill="#33363D">Selectable by any playbook, alongside every clause rule, with no separate shelf</text>
+
+      <text x="24" y="474" font-size="11.5" fill="#6B7280">Steps 4 to 6 are the clause-rule steps, unchanged. The document is not a different kind of standard —</text>
+      <text x="24" y="492" font-size="11.5" fill="#6B7280">it is a different way of getting the text that the same machinery then works against.</text>
+    </svg>
+  </div>
+</div>
+
+<div class="tpl" id="flow-playbook">
+  <div class="flow-body">
+    <svg viewBox="0 0 720 510" role="img" aria-label="Assembling a playbook, from contract type to published standard" font-size="13">
+      <defs><marker id="pb-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#C3C7CF"/></marker>
+      <marker id="pb-arrow-v" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8B21F1"/></marker></defs>
+      <text x="24" y="30" font-size="14.5" font-weight="650" fill="#16181D">An assembly, not a new standard</text>
+      <text x="704" y="20" font-size="11" fill="#7A1AD6" text-anchor="end">a rule changes in the library →</text>
+      <text x="704" y="36" font-size="11" fill="#7A1AD6" text-anchor="end">every playbook carrying it shows an outdated count</text>
+      <g fill="none" stroke="#C3C7CF" stroke-width="1.25">
+        <path d="M300 92V110" marker-end="url(#pb-arrow)"/>
+        <path d="M300 162V180" marker-end="url(#pb-arrow)"/>
+        <path d="M300 232V250" marker-end="url(#pb-arrow)"/>
+        <path d="M300 302V320" marker-end="url(#pb-arrow)"/>
+        <path d="M300 372V390" marker-end="url(#pb-arrow)"/>
+      </g>
+      <path d="M576 419H648V69H576" fill="none" stroke="#8B21F1" stroke-width="1.25" stroke-dasharray="5 4" marker-end="url(#pb-arrow-v)"/>
+
+      <rect x="24" y="46" width="552" height="46" rx="8" fill="none" stroke="#C3C7CF" stroke-width="1.25"/>
+      <text x="40" y="66" font-weight="600" fill="#16181D">1 · Name the contract type</text>
+      <text x="40" y="84" font-size="11.5" fill="#33363D">MSA, NDA, SaaS — with the intent and whose paper it is, sell side or buy side</text>
+
+      <rect x="24" y="116" width="552" height="46" rx="8" fill="none" stroke="#C3C7CF" stroke-width="1.25"/>
+      <text x="40" y="136" font-weight="600" fill="#16181D">2 · Set the legal entity</text>
+      <text x="40" y="154" font-size="11.5" fill="#33363D">Whose standard this is — the position differs between entities and regions</text>
+
+      <rect x="24" y="186" width="552" height="46" rx="8" fill="#8B21F1" fill-opacity="0.1" stroke="#8B21F1" stroke-width="2"/>
+      <text x="40" y="206" font-weight="600" fill="#16181D">3 · Select the rules it carries</text>
+      <text x="40" y="224" font-size="11.5" fill="#33363D">Clause rules and document rules from the library — selected here, never rewritten</text>
+
+      <rect x="24" y="256" width="552" height="46" rx="8" fill="none" stroke="#C3C7CF" stroke-width="1.25"/>
+      <text x="40" y="276" font-weight="600" fill="#16181D">4 · Set the dependencies between them</text>
+      <text x="40" y="294" font-size="11.5" fill="#33363D">Where one rule's risk changes because another clause moved — stated, not inferred</text>
+
+      <rect x="24" y="326" width="552" height="46" rx="8" fill="none" stroke="#C3C7CF" stroke-width="1.25"/>
+      <text x="40" y="346" font-weight="600" fill="#16181D">5 · Decide auto-apply</text>
+      <text x="40" y="364" font-size="11.5" fill="#33363D">Whether a matching contract is reviewed without anyone choosing it first</text>
+
+      <rect x="24" y="396" width="552" height="46" rx="8" fill="none" stroke="#C3C7CF" stroke-width="1.25"/>
+      <text x="40" y="416" font-weight="600" fill="#16181D">6 · Publish</text>
+      <text x="40" y="434" font-size="11.5" fill="#33363D">It can now be detected on a contract, chosen in the picker, or switched to mid-review</text>
+
+      <text x="24" y="474" font-size="11.5" fill="#6B7280">Nothing is written in a playbook: it selects rules that already exist, so one rule can sit in many</text>
+      <text x="24" y="492" font-size="11.5" fill="#6B7280">playbooks and still be changed in one place.</text>
+    </svg>
+  </div>
+</div>
+
+<div class="tpl" id="flow-work-results">
+<div class="rmap bare">
+          <div class="rmwrap">
+            <div class="spokes">
+              <div class="spoke">
+                <div class="sph"><span class="spn">1 &middot; Playbook analysis</span><span class="spw">the hub &mdash; the other three start here</span></div>
+                <div class="sflow">
+                  <div class="sfb"><div class="sfn">Summary</div><div class="sfs">risk score, counts split between document and clause rules, 3 missing and 2 extra</div></div>
+                  <span class="sfa">&rarr;</span>
+                  <div class="sfb"><div class="sfn">Filter</div><div class="sfs">by status, by risk level</div></div>
+                  <span class="sfa">&rarr;</span>
+                  <div class="sfb"><div class="sfn">Open one finding</div><div class="sfs">from the group it sits in</div></div>
+                  <span class="sfa">&rarr;</span>
+                  <div class="sfb"><div class="sfn">Read what it says</div><div class="sfs">the standard it judged against, and the agent&rsquo;s reasoning</div></div>
+                </div>
+                <div class="sends"><span class="send go">Convinced &rarr; 2 &middot; suggestion</span><span class="send go">Needs the standard &rarr; 3 &middot; details</span><span class="send go">Wrong standard &rarr; 4 &middot; switch</span></div>
+              </div>
+
+              <div class="spoke">
+                <div class="sph"><span class="spn">2 &middot; Playbook suggestion</span><span class="spw">convinced by the finding</span></div>
+                <div class="sflow">
+                  <div class="sfb"><div class="sfn">Both sides</div><div class="sfs">the clause as it stands, and the playbook position</div></div>
+                  <span class="sfa">&rarr;</span>
+                  <div class="sfb"><div class="sfn">The suggested redline</div><div class="sfs">as a tracked change</div></div>
+                  <span class="sfa">&rarr;</span>
+                  <div class="sfb dec"><div class="sfn">Decide</div><div class="sfs">the reviewer, not the agent</div></div>
+                </div>
+                <div class="sends"><span class="send">Apply &rarr; a tracked change in the document</span><span class="send">Correct, then apply &rarr; the reviewer's words</span><span class="send">Ignore &rarr; left as it is</span><span class="send go">Missing clause &rarr; an insert card</span><span class="send go">Extra clause &rarr; send it to the playbook</span></div>
+              </div>
+
+              <div class="spoke">
+                <div class="sph"><span class="spn">3 &middot; Playbook details</span><span class="spw">needs the standard</span></div>
+                <div class="sflow">
+                  <div class="sfb"><div class="sfn">Open the playbook</div><div class="sfs">from the result that produced it</div></div>
+                  <span class="sfa">&rarr;</span>
+                  <div class="sfb"><div class="sfn">One accordion</div><div class="sfs">playbook details, then clause rules and document rules</div></div>
+                  <span class="sfa">&rarr;</span>
+                  <div class="sfb"><div class="sfn">Expand the one rule</div><div class="sfs">standard clause, smart fields and allowed values, risk conditions</div></div>
+                </div>
+                <div class="sends"><span class="send go">Back to the same finding &mdash; decided in place</span><span class="send">No escalation to whoever wrote the rule</span></div>
+              </div>
+
+              <div class="spoke">
+                <div class="sph"><span class="spn">4 &middot; Switch playbook</span><span class="spw">wrong standard</span></div>
+                <div class="sflow">
+                  <div class="sfb"><div class="sfn">The list, as a table</div><div class="sfs">Playbook &middot; Rules &middot; Covers, measured against this document</div></div>
+                  <span class="sfa">&rarr;</span>
+                  <div class="sfb"><div class="sfn">Expand one</div><div class="sfs">what it would check, and what it would not</div></div>
+                  <span class="sfa">&rarr;</span>
+                  <div class="sfb dec"><div class="sfn">Decide</div><div class="sfs">stay, or switch</div></div>
+                </div>
+                <div class="sends"><span class="send">Stay &rarr; back to the results, nothing re-run</span><span class="send go">Switch &rarr; re-run, applied changes kept</span></div>
+              </div>
+
+            </div>
+          </div>
+          <div class="rmloops">
+            <p class="rmloop">&#8630; from 2, back to step 1<span>An extra clause sent to the playbook becomes a new clause rule, back in authoring.</span></p>
+            <p class="rmloop">&#8630; from 4, back to step 4<span>Switching re-runs the review; the changes already applied stay in the document.</span></p>
+          </div>
+</div>
+</div>
+
+<div class="modal-back" id="flowModal" role="dialog" aria-modal="true" aria-labelledby="flowTitle">
+  <div class="modal" id="flowCard">
+    <div class="modal-head">
+      <div class="head-text">
+        <span class="tag">Detailed flow</span>
+        <h4 id="flowTitle">Clause rule</h4>
+        <p id="flowNote"></p>
+      </div>
+      <button type="button" class="x" id="flowClose" aria-label="Close">&#10005;</button>
+    </div>
+    <div class="modal-inner"><div id="flowBody"></div></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var back = document.getElementById('flowModal'),
+      card = document.getElementById('flowCard'),
+      title = document.getElementById('flowTitle'),
+      note = document.getElementById('flowNote'),
+      body = document.getElementById('flowBody'),
+      close = document.getElementById('flowClose'),
+      flows = { 'Clause rule': 'flow-clause-rule', 'Document rule': 'flow-document-rule', 'Playbook': 'flow-playbook', 'Work the results': 'flow-work-results' };
+  function open(name, text){
+    title.textContent = name;
+    note.textContent = text || '';
+    body.innerHTML = '';
+    var tpl = flows[name] ? document.getElementById(flows[name]) : null;
+    if(tpl){
+      body.innerHTML = tpl.innerHTML;
+      card.classList.add('wide');
+    } else {
+      var p = document.createElement('p');
+      p.className = 'hint';
+      p.style.fontSize = '13.5px';
+      p.textContent = 'Not designed yet — this is where that flow will open.';
+      body.appendChild(p);
+      card.classList.remove('wide');
+    }
+    back.classList.add('open');
+    card.scrollTop = 0;
+    close.focus();
+  }
+  function shut(){ back.classList.remove('open'); }
+  Array.prototype.forEach.call(document.querySelectorAll('.hotspot'), function(el){
+    el.setAttribute('tabindex','0');
+    el.setAttribute('role','button');
+    el.addEventListener('click', function(){ open(el.dataset.flow, el.dataset.note); });
+    el.addEventListener('keydown', function(e){
+      if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); open(el.dataset.flow, el.dataset.note); }
+    });
+  });
+  close.addEventListener('click', shut);
+  back.addEventListener('click', function(e){ if(e.target === back) shut(); });
+  document.addEventListener('keydown', function(e){ if(e.key === 'Escape') shut(); });
+})();
+</script>
+
+
+<script>
+(function(){
+  var links = Array.prototype.slice.call(document.querySelectorAll('.rail a[href^="#"]')),
+      map = {};
+  links.forEach(function(a){
+    var el = document.getElementById(a.getAttribute('href').slice(1));
+    if(el) map[a.getAttribute('href').slice(1)] = a;
+  });
+  var ids = Object.keys(map);
+  if(!ids.length || !('IntersectionObserver' in window)) return;
+  var seen = {};
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(e){ seen[e.target.id] = e.isIntersecting ? e.boundingClientRect.top : null; });
+    var best = null;
+    ids.forEach(function(id){
+      var el = document.getElementById(id), r = el.getBoundingClientRect();
+      if(r.top <= 140 && (!best || r.top > best.top)) best = {id:id, top:r.top};
+    });
+    links.forEach(function(a){ a.classList.remove('on'); });
+    if(best && map[best.id]) map[best.id].classList.add('on');
+  }, {rootMargin:'-120px 0px -70% 0px', threshold:[0,1]});
+  ids.forEach(function(id){ io.observe(document.getElementById(id)); });
+  window.addEventListener('scroll', function(){
+    var best = null;
+    ids.forEach(function(id){
+      var r = document.getElementById(id).getBoundingClientRect();
+      if(r.top <= 140 && (!best || r.top > best.top)) best = {id:id, top:r.top};
+    });
+    links.forEach(function(a){ a.classList.remove('on'); });
+    if(best && map[best.id]) map[best.id].classList.add('on');
+  }, {passive:true});
+})();
+</script>
+</body>
+</html>
